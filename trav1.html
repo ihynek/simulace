@@ -155,24 +155,28 @@ ul.off li{margin-bottom:4px}
 
 <!-- 4 ZUB A KAZ -->
 <section class="stage" id="p-ka" role="tabpanel" aria-labelledby="t-ka" hidden>
-  <div class="panel"><svg id="kaSvg" viewBox="0 0 520 560" role="img" aria-label="Řez stoličkou, zubní plak a kaz"></svg></div>
+  <div class="panel"><svg id="kaSvg" viewBox="0 0 520 490" role="img" aria-label="Řez stoličkou a zubní kaz"></svg></div>
   <div class="panel ctrl">
     <div>
       <h2>Stavba zubu a zubní kaz</h2>
-      <p>Klikni na část zubu. Pak zkus „jíst“ a sleduj plak, pH a kaz. Čas běží zrychleně: 1 s ≈ 2 minuty.</p>
+      <p><b>1.</b> Klikni na popisky a projdi stavbu zubu.<br><b>2.</b> Nastav, jak se člověk o zuby stará, a spusť půl roku. Sleduj, kam až kaz dojde.</p>
     </div>
-    <p id="kaInfo"><b>Klikni na popisek.</b></p>
-    <div class="row">
-      <button class="btn" id="kaSweet">Sladká svačina</button><button class="btn" id="kaBrush">Vyčistit zuby</button><button class="btn" id="kaGum">Žvýkačka</button>
+    <p id="kaInfo">Klikni na popisek u zubu.</p>
+    <div>
+      <p style="margin:0 0 6px"><b>Návyky:</b></p>
+      <div class="chk" role="group" aria-label="Návyky">
+        <button class="btn" data-h="brush" aria-pressed="true">čistí si zuby ráno a večer</button>
+        <button class="btn" data-h="fluor" aria-pressed="true">pasta s fluoridy</button>
+        <button class="btn" data-h="snack" aria-pressed="false">mlsá a popíjí sladké přes den</button>
+        <button class="btn" data-h="gum" aria-pressed="false">žvýkačka po jídle</button>
+      </div>
     </div>
-    <div class="row">
-      <button class="btn" id="kaF" aria-pressed="false">fluoridová pasta</button><button class="btn" id="kaSnack" aria-pressed="false">mlsání každých 30 min</button><button class="btn" id="kaFill">Zubař: výplň</button><button class="btn" id="kaReset">Nový zub</button>
-    </div>
+    <div class="row"><button class="btn primary" id="kaRun">▶ Spustit půl roku</button><button class="btn" id="kaFill">Zubař: výplň</button><button class="btn" id="kaReset">Nový zub</button></div>
     <p class="read" id="kaRead"></p>
     <p class="status" id="kaStatus"></p>
     <p id="kaText"></p>
-    <p class="note">Ve vyzrálém <b>zubním plaku</b> (biofilm více než 500 druhů bakterií) je bezkyslíkaté prostředí; <b>anaerobní laktobacily</b> odvápňují sklovinu a <b>Streptococcus mutans</b> prostupuje do zubu. <b>Fluoridy</b> mění hydroxyapatit na chemicky odolnější <b>fluoroapatit</b>. Sliny umějí sklovinu <b>remineralizovat</b>.</p>
-    <div class="navic"><b class="tag">NAVÍC – NAD RÁMEC UČEBNICE</b>Sklovina se začíná rozpouštět pod <b>kritickým pH asi 5,5</b>. Po každém sladkém jídle zůstane pH v plaku 20–40 minut pod touto hranicí. Proto víc škodí <b>časté mlsání</b> než jeden dezert – zkus tlačítko „mlsání“.</div>
+    <p class="note">Ve vyzrálém <b>zubním plaku</b> (biofilm více než 500 druhů bakterií) je bezkyslíkaté prostředí; <b>anaerobní laktobacily</b> odvápňují sklovinu a <b>Streptococcus mutans</b> prostupuje do zubu. <b>Čištění</b> a mezizubní nitě plak mechanicky narušují, <b>fluoridy</b> mění hydroxyapatit na odolnější <b>fluoroapatit</b>, <b>žvýkačka</b> podpoří slinění a sliny neutralizují kyselé pH.</p>
+    <div class="navic"><b class="tag">NAVÍC – NAD RÁMEC UČEBNICE</b>Sklovina se rozpouští pod <b>pH asi 5,5</b>. Po každém sladkém jídle zůstane pH v plaku 20–40 minut pod touto hranicí. Proto víc škodí <b>časté mlsání</b> než jeden dezert. Rychlost kazu v animaci je jen ilustrační.</div>
   </div>
 </section>
 </div>
@@ -355,74 +359,56 @@ const PART={
   krcek:["Krček","přechod mezi korunkou a kořenem, sklovina se ztenčuje; krytý jen okrajem dásně"],
   koren:["Kořen","ukotven v zubním lůžku (alveolu); u dolní stoličky 2 kořeny, u horní 3"],
 };
-let kT0=0,kSel=null,kT=0,plak=.4,pH=7,kaz=0,gum=0,fluor=false,snack=false,lastSnack=0,fill=false;const phHist=[];
+const H={brush:true,fluor:true,snack:false,gum:false};
+let kSel=null,day=0,running=false,kaz=0,fill=false;
+function rate(){let r=1;if(H.snack)r*=3.5;if(!H.brush)r*=3;if(H.fluor)r*=.4;if(H.gum)r*=.7;return r} // hloubka za den (px) – ilustrační
+function plakLvl(){return H.brush?.15:.9}
 function drawKa(dt){
-  const sim=dt*2;kT+=sim; // minuty
-  if(snack&&kT-lastSnack>=30){sweet()}
-  plak=Math.min(1,plak+sim*.012);
-  const tau=gum>0?5:15;gum=Math.max(0,gum-sim);
-  pH+=(7-pH)*Math.min(1,sim/tau);
-  if(!fill){if(pH<5.5)kaz=Math.min(80,kaz+sim*1.6*(.3+plak)*(fluor?.35:1));else if(pH>6.6&&kaz<16)kaz=Math.max(0,kaz-sim*.03)}
-  while(phHist.length+kT0<Math.floor(kT)){phHist.push(pH);if(phHist.length>270){phHist.shift();kT0++}}
-  const s=$("#kaSvg");s.innerHTML="";
-  const cx=200;
-  // kost
+  if(running&&!fill){day+=dt*18;kaz=Math.min(80,kaz+dt*18*rate()*.032);if(day>=180){day=180;running=false}}
+  const plak=plakLvl();
+  const s=$("#kaSvg");s.innerHTML="";const cx=200;
   el("rect",{x:40,y:240,width:320,height:230,fill:css("--bone"),class:"part"+(kSel==="kost"?" sel":""),"data-k":"kost"},s);
   for(let i=0;i<40;i++)el("circle",{cx:50+rnd(i)*300,cy:250+rnd(i+50)*210,r:3+rnd(i+9)*5,fill:"none",stroke:"#cbb89a","stroke-width":1.2},s);
-  // dáseň
   el("path",{d:`M40 228 Q 90 212 118 236 L118 270 L40 270 Z M360 228 Q 310 212 282 236 L282 270 L360 270 Z`,fill:css("--gum"),class:"part"+(kSel==="dasen"?" sel":""),"data-k":"dasen"},s);
-  // kořeny (zubovina + cement + ozubice)
   const root=(x0)=>`M${x0-34} 230 C ${x0-36} 330 ${x0-24} 410 ${x0-6} 440 L ${x0+6} 440 C ${x0+18} 400 ${x0+22} 320 ${x0+20} 230 Z`;
   [cx-46,cx+52].forEach(x0=>{el("path",{d:root(x0),fill:"none",stroke:"#a08f73","stroke-width":9,class:"part"+(kSel==="ozubice"?" sel":""),"data-k":"ozubice"},s)});
   [cx-46,cx+52].forEach(x0=>{el("path",{d:root(x0),fill:"#d9c08a",stroke:"#c2a86e","stroke-width":5,class:"part"+(kSel==="cement"?" sel":""),"data-k":"cement"},s)});
-  // korunka – zubovina
   const crown=`M${cx-92} 120 C ${cx-96} 70 ${cx-70} 40 ${cx-48} 46 C ${cx-30} 50 ${cx-20} 66 ${cx} 66 C ${cx+20} 66 ${cx+30} 50 ${cx+48} 46 C ${cx+70} 40 ${cx+96} 70 ${cx+92} 120 C ${cx+90} 170 ${cx+80} 210 ${cx+72} 236 L ${cx-80} 236 C ${cx-86} 210 ${cx-92} 170 ${cx-92} 120 Z`;
-  el("path",{d:crown,fill:css("--enamel"),stroke:"#d8d4c0","stroke-width":2,class:"part"+(kSel==="sklovina"?" sel":""),"data-k":"sklovina"},s);
+  el("path",{d:crown,fill:css("--enamel"),stroke:"#c9c4ae","stroke-width":2,class:"part"+(kSel==="sklovina"?" sel":""),"data-k":"sklovina"},s);
   const dent=`M${cx-74} 124 C ${cx-76} 86 ${cx-60} 66 ${cx-44} 70 C ${cx-30} 74 ${cx-20} 86 ${cx} 86 C ${cx+20} 86 ${cx+30} 74 ${cx+44} 70 C ${cx+60} 66 ${cx+76} 86 ${cx+74} 124 C ${cx+72} 170 ${cx+70} 200 ${cx+70} 236 L ${cx-78} 236 C ${cx-78} 200 ${cx-76} 170 ${cx-74} 124 Z`;
   el("path",{d:dent,fill:css("--dentin"),class:"part"+(kSel==="zubovina"?" sel":""),"data-k":"zubovina"},s);
   [cx-46,cx+52].forEach(x0=>el("path",{d:root(x0),fill:css("--dentin"),stroke:"none",class:"part"+(kSel==="zubovina"?" sel":""),"data-k":"zubovina"},s));
-  // dřeň + kanálky
   const pulp=`M${cx-44} 150 C ${cx-46} 120 ${cx-34} 108 ${cx-24} 114 C ${cx-14} 120 ${cx+14} 120 ${cx+24} 114 C ${cx+34} 108 ${cx+46} 120 ${cx+44} 150 L ${cx+42} 220 L ${cx+56} 236 C ${cx+60} 330 ${cx+58} 400 ${cx+54} 436 L ${cx+50} 436 C ${cx+48} 380 ${cx+46} 300 ${cx+38} 236 L ${cx-32} 236 C ${cx-40} 300 ${cx-44} 380 ${cx-46} 436 L ${cx-50} 436 C ${cx-54} 400 ${cx-56} 330 ${cx-50} 236 L ${cx-42} 220 Z`;
   el("path",{d:pulp,fill:css("--pulp"),class:"part"+(kSel==="dren"?" sel":""),"data-k":"dren"},s);
   for(let i=0;i<3;i++)el("path",{d:`M${cx-30+i*30} 128 Q ${cx-20+i*20} 180 ${cx+(i-1)*44} 236`,stroke:"#7a1f1f","stroke-width":1.4,fill:"none",opacity:.7},s);
-  // výplň / kaz
   const fx=cx,fy=62;
-  if(fill){el("path",{d:`M${fx-22} ${fy} Q ${fx} ${fy+50} ${fx+22} ${fy} Z`,fill:"#f8f8ff",stroke:"#9aa5b1","stroke-width":2},s);txt(s,fx,fy-10,"kompozitní výplň",{"text-anchor":"middle","font-size":11.5,"font-weight":700})}
-  else if(kaz>.5){const w=8+kaz*.35;el("path",{d:`M${fx-w} ${fy} C ${fx-w} ${fy+kaz*.6} ${fx-6} ${fy+kaz*1.05} ${fx} ${fy+kaz*1.1} C ${fx+6} ${fy+kaz*1.05} ${fx+w} ${fy+kaz*.6} ${fx+w} ${fy} Z`,fill:css("--caries"),opacity:.85},s)}
-  // plak
-  if(plak>.03){el("path",{d:`M${cx-64} 50 C ${cx-40} 40 ${cx-24} 58 ${cx} 62 C ${cx+24} 58 ${cx+40} 40 ${cx+64} 50`,stroke:css("--plaque"),"stroke-width":2+12*plak,fill:"none","stroke-linecap":"round",opacity:.85},s);
-    for(let i=0;i<Math.round(plak*12);i++){const x=cx-50+rnd(i+3)*100,y=50+rnd(i+8)*10-6*plak;el("rect",{x:x-4,y:y-1.5,width:8,height:3,rx:1.5,fill:"#6d2c91"},s)}}
-  // popisky
+  if(fill){el("path",{d:`M${fx-24} ${fy} C ${fx-24} ${fy+40} ${fx-8} ${fy+60} ${fx} ${fy+62} C ${fx+8} ${fy+60} ${fx+24} ${fy+40} ${fx+24} ${fy} Z`,fill:"#f8f8ff",stroke:"#9aa5b1","stroke-width":2},s)}
+  else if(kaz>3){const w=8+kaz*.35;el("path",{d:`M${fx-w} ${fy} C ${fx-w} ${fy+kaz*.6} ${fx-6} ${fy+kaz*1.05} ${fx} ${fy+kaz*1.1} C ${fx+6} ${fy+kaz*1.05} ${fx+w} ${fy+kaz*.6} ${fx+w} ${fy} Z`,fill:css("--caries"),opacity:.85},s)}
+  el("path",{d:`M${cx-64} 50 C ${cx-40} 40 ${cx-24} 58 ${cx} 62 C ${cx+24} 58 ${cx+40} 40 ${cx+64} 50`,stroke:css("--plaque"),"stroke-width":2+12*plak,fill:"none","stroke-linecap":"round",opacity:.85},s);
+  for(let i=0;i<Math.round(plak*12);i++){const x=cx-50+rnd(i+3)*100,y=50+rnd(i+8)*10-6*plak;el("rect",{x:x-4,y:y-1.5,width:8,height:3,rx:1.5,fill:"#6d2c91"},s)}
+  if(plak>.5)txt(s,cx,24,"zubní plak s bakteriemi",{"text-anchor":"middle","font-size":12,"font-weight":700,fill:css("--warn")});
   const L=[["korunka",8,90,cx-96,90,"end"],["krcek",8,238,cx-82,236,"end"],["koren",8,360,cx-80,360,"end"],
     ["sklovina",500,52,cx+80,56],["zubovina",500,110,cx+70,120],["dren",500,165,cx+30,150],["dasen",500,222,330,240],["cement",500,300,cx+72,300],["ozubice",500,350,cx+80,350],["kost",500,430,300,430]];
   const lab={korunka:"korunka",krcek:"krček",koren:"kořen",sklovina:"sklovina",zubovina:"zubovina",dren:"dřeň",dasen:"dáseň",cement:"cement",ozubice:"ozubice",kost:"kost (zubní lůžko)"};
   L.forEach(([k,tx,ty,px,py,an])=>{const end=an==="end";el("line",{x1:end?tx+46:412,y1:ty-4,x2:px,y2:py,stroke:css("--ink"),"stroke-width":1},s);
     txt(s,end?tx+44:416,ty,lab[k],{"font-size":12.5,"text-anchor":end?"end":"start","font-weight":kSel===k?700:500,fill:kSel===k?css("--accent"):css("--ink"),style:"cursor:pointer","data-k":k});});
-  // pH graf
-  const gy=482,gh=66;el("rect",{x:20,y:gy,width:480,height:gh,rx:6,fill:css("--panel"),stroke:css("--line")},s);
-  const Y=v=>gy+gh-((v-4)/3.5)*gh;
-  el("line",{x1:20,y1:Y(5.5),x2:500,y2:Y(5.5),stroke:css("--bad"),"stroke-dasharray":"5 4"},s);txt(s,496,Y(5.5)-4,"pH 5,5 (navíc)",{"font-size":10.5,"text-anchor":"end",fill:css("--bad")});
-  if(phHist.length>1)el("path",{d:"M"+phHist.map((v,i)=>`${20+i*480/270} ${Y(v).toFixed(1)}`).join(" L"),fill:"none",stroke:css("--vein"),"stroke-width":2.2},s);
-  txt(s,26,gy+14,"pH v plaku (posledních 4,5 hodiny)",{"font-size":10.5,fill:css("--muted")});
-  // texty
-  $("#kaRead").textContent=`čas ${String(Math.floor(kT/60)%24).padStart(2,"0")}:${String(Math.floor(kT%60)).padStart(2,"0")} · plak: ${Math.round(plak*100)} % · pH: ${pH.toFixed(1).replace(".",",")} · hloubka kazu: ${fill?"ošetřeno":Math.round(kaz/80*100)+" %"}`;
+  // časová osa
+  el("rect",{x:40,y:470,width:440,height:10,rx:5,fill:css("--line")},s);el("rect",{x:40,y:470,width:440*day/180,height:10,rx:5,fill:css("--accent")},s);
+  txt(s,40,465,"čas",{"font-size":11,fill:css("--muted")});txt(s,480,465,"půl roku",{"font-size":11,"text-anchor":"end",fill:css("--muted")});
+  {const m=Math.floor(day/30);$("#kaRead").textContent=`uplynulo: ${m} ${m===1?"měsíc":m>1&&m<5?"měsíce":"měsíců"} · plak: ${H.brush?"málo":"hodně"}`;}
   const S=$("#kaStatus"),T=$("#kaText");
-  if(fill){S.className="status ok";S.textContent="Ošetřený zub";T.innerHTML="Zubař kaz odvrtal a dutinu vyplnil <b>kompozitem</b> tvrzeným modrým světlem. Zub, který jednou přijde o tkáň, ji sám nedoroste."}
-  else if(kaz<2){S.className="status ok";S.textContent="Zdravý zub";T.innerHTML=plak>.5?"Plaku přibývá – čím víc plaku, tím víc bakterií tvoří po jídle kyselinu.":"Zub je čistý. Zkus sladkou svačinu."}
-  else if(kaz<16){S.className="status warn";S.textContent="Kaz ve sklovině";T.innerHTML="Kyselina z plaku odvápňuje sklovinu. Zatím <b>nebolí</b> – sklovina nemá buňky ani nervy. Sliny a fluoridy ji ještě umějí částečně remineralizovat."}
-  else if(kaz<55){S.className="status bad";S.textContent="Kaz v zubovině";T.innerHTML="Kaz prošel do zuboviny, která obsahuje výběžky buněk – zub začíná být <b>citlivý</b>. Zubovina se sama neobnoví, pomůže jen <b>výplň</b>."}
-  else{S.className="status bad";S.textContent="Kaz zasáhl dřeň – bolest!";T.innerHTML="Kaz dosáhl <b>dřeně s cévami a nervy</b>: silná bolest, zánět. Je nutné ošetření kanálků, jinak hrozí ztráta zubu."}
+  if(fill){S.className="status ok";S.textContent="Ošetřený zub";T.innerHTML="Zubař kaz odvrtal a dutinu vyplnil <b>kompozitem</b>. Ztracenou tkáň zub sám nedoroste."}
+  else if(kaz<3){S.className="status ok";S.textContent=day?"Zub je zdravý":"Nastav návyky a spusť";T.innerHTML=day?"Při těchto návycích kaz za půl roku nevznikl.":"Zkus nejdřív „hodného“ člověka, pak vypni čištění a zapni mlsání."}
+  else if(kaz<16){S.className="status warn";S.textContent="Kaz ve sklovině";T.innerHTML="Kyselina z plaku odvápnila sklovinu. Zatím <b>nebolí</b> – sklovina nemá buňky ani nervy."}
+  else if(kaz<55){S.className="status bad";S.textContent="Kaz v zubovině";T.innerHTML="Kaz prošel do <b>zuboviny</b>, která obsahuje výběžky buněk – zub je citlivý. Pomůže jen <b>výplň</b>."}
+  else{S.className="status bad";S.textContent="Kaz zasáhl dřeň – bolest!";T.innerHTML="Kaz dosáhl <b>dřeně s cévami a nervy</b>: silná bolest a zánět."}
 }
 function selK(k){kSel=k;const p=PART[k];$("#kaInfo").innerHTML=`<b>${p[0]}</b> – ${p[1]}`}
 $("#kaSvg").addEventListener("pointerdown",e=>{const k=e.target.dataset&&e.target.dataset.k;if(k)selK(k)});
-function sweet(){lastSnack=kT;pH=Math.min(pH,6.5-2.5*(.25+plak))}
-$("#kaSweet").onclick=sweet;
-$("#kaBrush").onclick=()=>{plak=0};
-$("#kaGum").onclick=()=>{gum=20};
-$("#kaF").onclick=()=>{fluor=!fluor;$("#kaF").setAttribute("aria-pressed",fluor)};
-$("#kaSnack").onclick=()=>{snack=!snack;$("#kaSnack").setAttribute("aria-pressed",snack);if(snack)sweet()};
-$("#kaFill").onclick=()=>{if(kaz>2)fill=true};
-$("#kaReset").onclick=()=>{fill=false;kaz=0;plak=.4;pH=7;phHist.length=0;kT=0;kT0=0;lastSnack=0};
+$$("[data-h]").forEach(b=>b.onclick=()=>{const k=b.dataset.h;H[k]=!H[k];b.setAttribute("aria-pressed",H[k])});
+$("#kaRun").onclick=()=>{if(day>=180||fill){day=0;kaz=0;fill=false}running=true};
+$("#kaFill").onclick=()=>{if(kaz>3){fill=true;running=false}};
+$("#kaReset").onclick=()=>{fill=false;kaz=0;day=0;running=false};
 
 /* ===== SMYČKA ===== */
 let last=0;
