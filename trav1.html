@@ -87,14 +87,35 @@ ul.off li{margin-bottom:4px}
 </header>
 
 <nav role="tablist" aria-label="Pokusy">
-  <button role="tab" id="t-pe" aria-selected="true" data-p="p-pe">1 · Peristaltika</button>
-  <button role="tab" id="t-sl" aria-selected="false" data-p="p-sl">2 · Sliny</button>
-  <button role="tab" id="t-ch" aria-selected="false" data-p="p-ch">3 · Chrup</button>
-  <button role="tab" id="t-ka" aria-selected="false" data-p="p-ka">4 · Zub a kaz</button>
+  <button role="tab" id="t-ov" aria-selected="true" data-p="p-ov">1 · Přehled</button>
+  <button role="tab" id="t-pe" aria-selected="false" data-p="p-pe">2 · Peristaltika</button>
+  <button role="tab" id="t-sl" aria-selected="false" data-p="p-sl">3 · Sliny</button>
+  <button role="tab" id="t-ch" aria-selected="false" data-p="p-ch">4 · Chrup</button>
+  <button role="tab" id="t-ka" aria-selected="false" data-p="p-ka">5 · Zub a kaz</button>
 </nav>
 
 <!-- 1 PERISTALTIKA -->
-<section class="stage" id="p-pe" role="tabpanel" aria-labelledby="t-pe">
+<!-- 0 PŘEHLED -->
+<section class="stage" id="p-ov" role="tabpanel" aria-labelledby="t-ov">
+  <div class="panel"><svg id="ovSvg" viewBox="0 0 520 580" role="img" aria-label="Přehled trávicí soustavy"></svg></div>
+  <div class="panel ctrl">
+    <div>
+      <h2>Trávicí soustava jako celek</h2>
+      <p>Trávicí soustava je <b>trubice se dvěma otvory</b> – ústním a řitním. K trubici patří <b>trávicí žlázy</b>, které do ní vylévají své šťávy. Klikni na orgán.</p>
+    </div>
+    <div class="row" role="group" aria-label="Režim">
+      <button class="btn" data-ov="view" aria-pressed="true">prohlížet</button>
+      <button class="btn" data-ov="find">najdi orgán</button>
+      <button class="btn" id="ovPath">▶ cesta sousta</button>
+      <button class="btn" id="ovSplit" aria-pressed="false">trubice × žlázy</button>
+    </div>
+    <p class="status" id="ovStatus"></p>
+    <p id="ovInfo">Klikni na kteroukoli část.</p>
+    <p class="note">Potrava prochází trubicí <b>jednosměrně</b>, proto se jednotlivé části mohou <b>specializovat</b>: mechanické a chemické zpracování, vstřebávání živin a vody, vylučování nestravitelných zbytků. Číslo hodiny ukazuje, kdy se orgánu budeme věnovat podrobně.</p>
+  </div>
+</section>
+
+<section class="stage" id="p-pe" role="tabpanel" aria-labelledby="t-pe" hidden>
   <div class="panel"><svg id="peSvg" viewBox="0 0 520 440" role="img" aria-label="Peristaltická vlna posouvá sousto trubicí"></svg></div>
   <div class="panel ctrl">
     <div>
@@ -190,9 +211,84 @@ const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const txt=(p,x,y,s,a={})=>{const t=el("text",{x,y,...a},p);t.textContent=s;return t};
 const press=(sel,b)=>$$(sel).forEach(x=>x.setAttribute("aria-pressed",x===b));
 const rnd=i=>{const x=Math.sin(i*12.9898+78.233)*43758.5453;return x-Math.floor(x)};
-let tab="p-pe";
+let tab="p-ov";
 $$("nav button").forEach(b=>b.addEventListener("click",()=>{
   $$("nav button").forEach(x=>{x.setAttribute("aria-selected",x===b);$("#"+x.dataset.p).hidden=x!==b});tab=b.dataset.p;}));
+
+/* ===== 0 PŘEHLED ===== */
+const OV={
+  usta:["Ústní dutina","mechanické zpracování potravy zuby, jazyk, chuť, začátek trávení škrobu (sliny)",1,"t"],
+  sliny:["Slinné žlázy","příušní, podčelistní a podjazykové – asi 1,5 l slin denně",1,"z"],
+  hltan:["Hltan","křižovatka cesty vzduchu a potravy; polykání",2,"t"],
+  jicen:["Jícen","necelých 30 cm, peristaltika posouvá sousto do žaludku",2,"t"],
+  zaludek:["Žaludek","míchá potravu se žaludeční šťávou (HCl, pepsin) – trávení bílkovin, dezinfekce",2,"t"],
+  jatra:["Játra","největší žláza – tvoří žluč, ukládají glykogen, odbourávají cizorodé látky",4,"z"],
+  zlucnik:["Žlučník","zásobárna žluči, kterou vylévá do dvanáctníku",4,"z"],
+  slinivka:["Slinivka břišní","pankreatická šťáva s enzymy; hormony inzulín a glukagon",4,"z"],
+  dvanactnik:["Dvanáctník","první část tenkého střeva (asi 25 cm); ústí do něj žluč a pankreatická šťáva, neutralizuje tráveninu",3,"t"],
+  tenke:["Tenké střevo (lačník a kyčelník)","3–5 m; dokončení trávení a vstřebávání živin klky a mikroklky",3,"t"],
+  tluste:["Tlusté střevo (tračník)","asi 1,5 m – vzestupný, příčný, sestupný a esovitý tračník; vstřebává vodu, žijí v něm střevní bakterie",5,"t"],
+  slepe:["Slepé střevo a červovitý přívěsek (apendix)","slepá kapsa na začátku tlustého střeva; apendix obsahuje lymfatickou tkáň",5,"t"],
+  konecnik:["Konečník a řitní otvor","hromadění a vyprazdňování stolice",5,"t"],
+};
+const PATH=["usta","hltan","jicen","zaludek","dvanactnik","tenke","slepe","tluste","konecnik"];
+let ovSel=null,ovMode="view",ovTarget=null,ovSplit=false,ovRun=-1,ovT=0;
+function ovShapes(s){
+  const P=(k,d,fill,extra={})=>el("path",{d,fill,stroke:css("--ink"),"stroke-width":1.2,"stroke-opacity":.35,class:"part"+(ovSel===k?" sel":""),"data-k":k,...extra},s);
+  const T=(k,d,col,w)=>el("path",{d,fill:"none",stroke:col,"stroke-width":w,"stroke-linecap":"round","stroke-linejoin":"round",class:"part"+(ovSel===k?" sel":""),"data-k":k},s);
+  // silueta
+  el("path",{d:"M260 18 C 228 18 214 44 216 72 C 218 96 232 112 240 120 L 238 150 C 190 160 150 178 140 220 L 132 560 L 388 560 L 380 220 C 370 178 330 160 282 150 L 280 120 C 288 112 302 96 304 72 C 306 44 292 18 260 18 Z",fill:css("--panel"),stroke:css("--line"),"stroke-width":2},s);
+  el("path",{d:"M150 250 Q 260 205 370 250",fill:"none",stroke:css("--muted"),"stroke-width":2,"stroke-dasharray":"5 4"},s);
+  txt(s,372,246,"bránice",{"font-size":10.5,fill:css("--muted")});
+  const gl=c=>ovSplit?"#2a9d8f":c, tb=c=>ovSplit?"#e8873a":c;
+  // tlusté střevo (rámec)
+  T("tluste","M188 488 L 186 392 Q 188 378 204 378 L 330 376 Q 350 376 350 394 L 352 478 Q 352 500 330 506 L 298 512",tb("#b57a4a"),20);
+  T("slepe","M188 486 L 188 500",tb("#9c6538"),24);
+  el("path",{d:"M182 508 Q 172 520 166 534",fill:"none",stroke:tb("#9c6538"),"stroke-width":6,"stroke-linecap":"round",class:"part"+(ovSel==="slepe"?" sel":""),"data-k":"slepe"},s);
+  T("konecnik","M298 512 Q 274 516 268 530 L 266 552",tb("#8a5530"),14);
+  // tenké střevo – kličky
+  let d="M262 372";for(let r=0;r<5;r++){const y=402+r*18;d+=r%2?` L 216 ${y-6} Q 204 ${y} 216 ${y+6}`:` L 316 ${y-6} Q 330 ${y} 316 ${y+6}`}d+=" L 220 488 Q 206 492 196 490";
+  T("tenke",d,tb("#e79a8c"),11);
+  // dvanáctník
+  T("dvanactnik","M276 322 Q 252 326 250 346 Q 248 370 272 372 Q 296 372 302 356",tb("#d9776b"),12);
+  // slinivka
+  P("slinivka","M268 350 Q 300 334 350 330 Q 366 330 364 340 Q 360 350 340 350 Q 306 354 280 362 Q 266 362 268 350 Z",gl("#f2c26b"));
+  // žaludek
+  P("zaludek","M286 236 Q 300 240 318 240 Q 360 246 364 286 Q 366 322 330 334 Q 300 340 280 330 L 276 318 Q 300 322 318 312 Q 336 296 324 270 Q 312 256 286 256 Z",tb("#e06a6a"));
+  // játra + žlučník
+  P("jatra","M156 248 Q 210 228 300 246 Q 312 250 300 262 Q 270 290 220 300 Q 180 306 162 296 Q 148 284 156 248 Z",gl("#8b3a2e"));
+  P("zlucnik","M236 296 Q 248 296 248 310 Q 246 322 236 320 Q 228 316 230 304 Z",gl("#3a8f4a"));
+  // jícen, hltan, ústa
+  T("jicen","M262 122 L 266 200 Q 270 228 286 246",tb("#d48577"),10);
+  T("hltan","M262 92 Q 268 104 262 124",tb("#c96f63"),12);
+  P("usta","M238 76 Q 260 66 282 76 Q 282 90 260 92 Q 238 90 238 76 Z",tb("#e98b8b"));
+  [[226,86],[294,86]].forEach(([x,y])=>P("sliny",`M${x-8} ${y} a 8 6 0 1 0 16 0 a 8 6 0 1 0 -16 0`,gl("#c9a227")));
+  el("path",{d:"M248 102 a 12 5 0 1 0 24 0 a 12 5 0 1 0 -24 0",fill:gl("#c9a227"),class:"part"+(ovSel==="sliny"?" sel":""),"data-k":"sliny"},s);
+}
+function drawOv(dt=0){
+  const s=$("#ovSvg");s.innerHTML="";s.classList.toggle("dim",!!ovSel&&ovMode==="view");
+  if(ovRun>=0){ovT+=dt;if(ovT>1.1){ovT=0;ovRun++;if(ovRun>=PATH.length){ovRun=-1;ovSel=null}else ovSel=PATH[ovRun]}}
+  ovShapes(s);
+  // popisky
+  const L=[["usta",226,64,"ústní dutina","end",150],["sliny",222,92,"slinné žlázy","end",150],["hltan",262,108,"hltan","start",392],["jicen",266,180,"jícen","start",392],["zaludek",350,272,"žaludek","start",392],
+    ["jatra",190,262,"játra","end",110],["zlucnik",232,310,"žlučník","end",110],["slinivka",350,342,"slinivka","start",392],["dvanactnik",252,350,"dvanáctník","end",110],
+    ["tenke",230,430,"tenké střevo","end",110],["tluste",350,430,"tlusté střevo","start",392],["slepe",170,528,"slepé střevo, apendix","end",158],["konecnik",268,548,"konečník","start",392]];
+  if(ovMode==="view")L.forEach(([k,x,y,t,an,lx])=>{el("line",{x1:x,y1:y,x2:lx+(an==="end"?4:-4),y2:y,stroke:css("--ink"),"stroke-width":1,opacity:.6},s);
+    txt(s,lx,y+4,t,{"font-size":12.5,"text-anchor":an,"font-weight":ovSel===k?700:500,fill:ovSel===k?css("--accent"):css("--ink"),"data-k":k,style:"cursor:pointer"})});
+  if(ovSplit){el("rect",{x:20,y:562,width:14,height:14,rx:3,fill:"#e8873a"},s);txt(s,40,574,"trávicí trubice",{"font-size":12.5,"font-weight":700});el("rect",{x:170,y:562,width:14,height:14,rx:3,fill:"#2a9d8f"},s);txt(s,190,574,"trávicí žlázy",{"font-size":12.5,"font-weight":700})}
+}
+function ovPick(k){
+  if(ovMode==="find"){if(!ovTarget)return;const S=$("#ovStatus");
+    if(k===ovTarget){S.className="status ok";S.textContent="Správně! "+OV[k][0];ovSel=k;showOv(k);setTimeout(()=>{ovNext()},1300)}
+    else{S.className="status bad";S.textContent="To je "+OV[k][0].toLowerCase()+". Hledej: "+OV[ovTarget][0].toLowerCase()}
+    drawOv();return}
+  ovSel=k;showOv(k);drawOv()}
+function showOv(k){const o=OV[k];$("#ovInfo").innerHTML=`<b>${o[0]}</b> – ${o[1]}. <span style="color:var(--muted)">(${o[3]==="z"?"trávicí žláza":"trávicí trubice"} · podrobně v ${o[2]}. hodině)</span>`}
+function ovNext(){const ks=Object.keys(OV).filter(k=>k!==ovTarget);ovTarget=ks[Math.floor(Math.random()*ks.length)];ovSel=null;const S=$("#ovStatus");S.className="status";S.textContent="Najdi: "+OV[ovTarget][0];$("#ovInfo").textContent="Klikni na orgán v obrázku (popisky jsou skryté).";drawOv()}
+$("#ovSvg").addEventListener("pointerdown",e=>{const k=e.target.dataset&&e.target.dataset.k;if(k)ovPick(k)});
+$$("[data-ov]").forEach(b=>b.onclick=()=>{ovMode=b.dataset.ov;press("[data-ov]",b);ovRun=-1;if(ovMode==="find")ovNext();else{ovTarget=null;ovSel=null;$("#ovStatus").textContent="";$("#ovInfo").textContent="Klikni na kteroukoli část.";drawOv()}});
+$("#ovPath").onclick=()=>{ovMode="view";press("[data-ov]",$$("[data-ov]")[0]);ovRun=0;ovT=0;ovSel=PATH[0];$("#ovStatus").className="status";$("#ovStatus").textContent="Cesta sousta trávicí trubicí";};
+$("#ovSplit").onclick=()=>{ovSplit=!ovSplit;$("#ovSplit").setAttribute("aria-pressed",ovSplit);drawOv()};
 
 /* ===== 1 PERISTALTIKA ===== */
 let peDir=1,peP=0,peOkr=true,peT=0;
@@ -413,9 +509,9 @@ $("#kaReset").onclick=()=>{fill=false;kaz=0;day=0;running=false};
 /* ===== SMYČKA ===== */
 let last=0;
 function loop(now){now=now??performance.now();const dt=Math.min(.05,(now-(last||now))/1000);last=now;
-  if(tab==="p-pe")drawPe(dt);if(tab==="p-sl")drawSl(dt);if(tab==="p-ka")drawKa(dt);
+  if(tab==="p-ov"&&ovRun>=0)drawOv(dt);if(tab==="p-pe")drawPe(dt);if(tab==="p-sl")drawSl(dt);if(tab==="p-ka")drawKa(dt);
   requestAnimationFrame(loop)}
-drawPe(0);drawSl(0);drawCh();drawKa(0);requestAnimationFrame(loop);
+drawOv();drawPe(0);drawSl(0);drawCh();drawKa(0);requestAnimationFrame(loop);
 </script>
 </body>
 </html>
