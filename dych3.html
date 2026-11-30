@@ -409,7 +409,7 @@ $("#pnReset").onclick=()=>{pn=null;aid=null;press("[data-pn]",null);press("[data
 
 /* ===== SMYČKA ===== */
 let last=0;
-function loop(now){now=now??performance.now();const dt=reduce?0:Math.min(.05,(now-(last||now))/1000);last=now;
+function loop(now){now=now??performance.now();const dt=Math.min(.05,(now-(last||now))/1000);last=now;
   if(tab==="p-as")drawAs(dt);if(tab==="p-ko")drawKo(dt);if(tab==="p-cf")drawCf(dt);if(tab==="p-pn")drawPn(dt);
   requestAnimationFrame(loop)}
 drawAs(0);drawKo(0);drawCf(0);drawPn(0);requestAnimationFrame(loop);

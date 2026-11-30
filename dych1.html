@@ -416,7 +416,7 @@ $("#giveSurf").onclick=()=>{given=!given;$("#giveSurf").setAttribute("aria-press
 let last=0;
 $("#dust").onclick=addDust;$("#smoke").onclick=()=>{smoke=!smoke;$("#smoke").setAttribute("aria-pressed",smoke)};
 $("#raSlow").onclick=()=>{slow=!slow;$("#raSlow").setAttribute("aria-pressed",slow)};
-function loop(now){const dt=reduce?0:Math.min(.05,(now-(last||now))/1000);last=now;
+function loop(now){const dt=Math.min(.05,(now-(last||now))/1000);last=now;
   if(tab==="p-ce"&&nut)drawCe(now);
   if(tab==="p-ra")drawRa(dt);if(tab==="p-sk")drawSk(dt);if(tab==="p-su")drawSu(dt);
   requestAnimationFrame(loop)}

@@ -319,7 +319,7 @@ $("#hvReset").onclick=()=>{$("#hf").value=16;bag=false;$("#bag").setAttribute("a
 
 /* ===== SMYČKA ===== */
 let last=0;
-function loop(now){const dt=reduce?0:Math.min(.05,(now-(last||now))/1000);last=now;
+function loop(now){const dt=Math.min(.05,(now-(last||now))/1000);last=now;
   if(tab==="p-nd")drawNd(dt);if(tab==="p-sp")drawSp(dt);if(tab==="p-hl")drawHl(dt);if(tab==="p-hv")drawHv(dt);
   requestAnimationFrame(loop)}
 drawNd(0);drawSp(0);drawHl(0);drawHv(0);requestAnimationFrame(loop);
