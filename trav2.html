@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hltan, jícen a žaludek</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: laboratorní pult jako u předchozích animací – záložky, vlevo pokus, vpravo ovládání a vysvětlení */
+:root{
+  --bg:#f3f5f7; --panel:#ffffff; --ink:#18202a; --muted:#5b6673; --line:#d9dfe5;
+  --art:#d1263b; --vein:#2f6fd6; --skin:#f1d3c0; --skin2:#d9a98c; --muc:#f0a7a7; --muc2:#d77b7b; --cart:#dfe6ee; --cart2:#9fb0c2;
+  --lung:#f3b0ae; --lung2:#d9827f; --air:#d8ecfb; --mucus:#cfe3a6; --hi:#f2b705; --upper:#3b82f6; --lower:#e8873a;
+  --accent:#b3122b; --enamel:#fbfaf3; --dentin:#ecd9a6; --pulp:#e06a6a; --bone:#e9dcc6; --gum:#f2a3a8; --plaque:#e8cf5a; --caries:#5a3a1c; --tI:#3b82f6; --tC:#e8873a; --tP:#2a9d8f; --tM:#8b5cf6; --food:#e8c98f; --starch:#b07a2a; --ok:#1e8a3c; --bad:#c0392b; --warn:#c97a00; --navic:#4b3fd0; --navicbg:#eef0ff;
+  --f-display:"Familjen Grotesk","Helvetica Neue",Arial,sans-serif;
+  --f-body:"IBM Plex Sans","Segoe UI",Arial,sans-serif;
+  --f-mono:"IBM Plex Mono",Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#12161b; --panel:#1b2128; --ink:#e8ecf0; --muted:#9aa5b1; --line:#2c343d;
+  --art:#ff5a6a; --vein:#6aa2ff; --skin:#6b5446; --skin2:#8a6b58; --muc:#8a4a4a; --muc2:#a85f5f; --cart:#3a4655; --cart2:#6d8199;
+  --lung:#8a4c4b; --lung2:#a8605d; --air:#1e3346; --mucus:#5d7a2e; --hi:#ffd23f; --upper:#6aa2ff; --lower:#f0a030;
+  --accent:#e0405a; --enamel:#e8e6dc; --dentin:#b59c63; --pulp:#c24b4b; --bone:#5d5244; --gum:#a8606a; --plaque:#b59a2a; --caries:#2a1a0c; --tI:#6aa2ff; --tC:#f0a030; --tP:#4cc0b0; --tM:#a99cff; --food:#8a7244; --starch:#e0b060; --ok:#4cc46d; --bad:#ff6b5a; --warn:#f0a030; --navic:#a99cff; --navicbg:#25233d; color-scheme:dark}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.5;margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 40px}
+.wrap{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 20px}
+h1{font-family:var(--f-display);font-size:clamp(1.7rem,3.4vw,2.4rem);margin:0;letter-spacing:-.01em;text-wrap:balance}
+h1 span{color:var(--art)}
+.sub{color:var(--muted);margin:0;font-size:.95rem}
+nav{display:flex;flex-wrap:wrap;gap:6px;border-bottom:2px solid var(--line)}
+nav button{font:600 1rem var(--f-body);background:none;border:0;color:var(--muted);padding:10px 14px;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px}
+nav button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--vein);outline-offset:2px}
+.stage{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:760px){.stage{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px;min-width:0}
+.panel h2{font-family:var(--f-display);font-size:1.3rem;margin:0 0 6px}
+.panel p{margin:0 0 10px}
+.ctrl{display:flex;flex-direction:column;gap:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{font:600 .95rem var(--f-body);padding:9px 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:var(--panel)}
+.status{font-family:var(--f-display);font-size:1.15rem;margin:0}
+.status.ok{color:var(--ok)} .status.bad{color:var(--bad)} .status.warn{color:var(--warn)}
+.note{font-size:.9rem;color:var(--muted);border-top:1px solid var(--line);padding-top:10px;margin:0}
+.navic{font-size:.9rem;background:var(--navicbg);border-left:4px solid var(--navic);padding:8px 12px;border-radius:6px;margin:0}
+.navic b.tag{color:var(--navic);font-size:.75rem;letter-spacing:.04em;display:block;margin-bottom:2px}
+svg{display:block;width:100%;height:auto}
+svg text{font-family:var(--f-body);fill:var(--ink)}
+label.sl{display:flex;flex-direction:column;gap:4px;font-weight:500}
+label.sl output{font-family:var(--f-mono);color:var(--accent);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.read{font-family:var(--f-mono);font-size:1.1rem;font-variant-numeric:tabular-nums;margin:0}
+.part{cursor:pointer;transition:opacity .2s}
+svg.dim .part:not(.sel){opacity:.3}
+.part.sel{filter:drop-shadow(0 0 5px var(--hi)) drop-shadow(0 0 2px var(--hi))}
+.score{font-family:var(--f-mono);font-size:1rem;color:var(--muted)}
+table.air{border-collapse:collapse;width:100%;font-size:.92rem}
+table.air td,table.air th{border:1px solid var(--line);padding:4px 8px;text-align:left}
+table.air th{background:var(--bg)}
+table.air td.on{background:var(--accent);color:#fff;font-weight:700}
+.chk{display:flex;flex-wrap:wrap;gap:6px}
+.big{font-family:var(--f-display);font-size:2rem;font-weight:700;margin:0;font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+.meter{display:grid;grid-template-columns:110px 1fr 54px;gap:8px;align-items:center;font-size:.92rem}
+.meter .bar{height:12px;border-radius:6px;background:var(--line);overflow:hidden}
+.meter .bar i{display:block;height:100%;background:var(--vein);border-radius:6px}
+.meter b{font-family:var(--f-mono);font-weight:500;text-align:right}
+.chk .btn{padding:7px 12px}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:.88rem}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{width:14px;height:14px;border-radius:3px;display:inline-block}
+ul.off{margin:0;padding-left:20px;font-size:.95rem}
+ul.off li{margin-bottom:4px}
+.meter{display:grid;grid-template-columns:120px 1fr 64px;gap:8px;align-items:center;font-size:.92rem}
+.meter .bar{height:12px;border-radius:6px;background:var(--line);overflow:hidden}
+.meter .bar i{display:block;height:100%;border-radius:6px;background:var(--vein)}
+.meter b{font-family:var(--f-mono);font-weight:500;text-align:right}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Hltan, jícen <span>a žaludek</span></h1>
+  <p class="sub">Interaktivní pokusy ke 2. hodině · Trávicí soustava</p>
+</header>
+
+<nav role="tablist" aria-label="Pokusy">
+  <button role="tab" id="t-po" aria-selected="true" data-p="p-po">1 · Polykání</button>
+  <button role="tab" id="t-za" aria-selected="false" data-p="p-za">2 · Žaludek</button>
+  <button role="tab" id="t-ks" aria-selected="false" data-p="p-ks">3 · Žaludeční šťáva</button>
+  <button role="tab" id="t-oc" aria-selected="false" data-p="p-oc">4 · Ochrana a nemoci</button>
+</nav>
+
+<!-- 1 POLYKÁNÍ -->
+<section class="stage" id="p-po" role="tabpanel" aria-labelledby="t-po">
+  <div class="panel"><svg id="poSvg" viewBox="0 0 570 500" role="img" aria-label="Polykání – řez hlavou a krkem"></svg></div>
+  <div class="panel ctrl">
+    <div>
+      <h2>Hltan – křižovatka</h2>
+      <p>Do <b>hltanu</b> ústí nosní i ústní dutina. Vzduch musí pokračovat do <b>hrtanu</b>, sousto do <b>jícnu</b>.</p>
+    </div>
+    <div class="row" role="group" aria-label="Děj">
+      <button class="btn" data-po="dych" aria-pressed="true">dýchat</button>
+      <button class="btn" data-po="polk">polknout</button>
+      <button class="btn" data-po="mluv">mluvit při jídle</button>
+    </div>
+    <p class="status" id="poStatus"></p>
+    <p id="poText"></p>
+    <p class="note">Při polykání se hrtan díky svalovým zdvihačům a svěračům hltanu <b>zvedne nahoru</b> a <b>hrtanová příklopka</b> uzavře vstup do dýchacích cest; <b>čípek</b> uzavře nosohltan. Sousto pak posouvá do žaludku <b>peristaltika jícnu</b>.</p>
+  </div>
+</section>
+
+<!-- 2 ŽALUDEK -->
+<section class="stage" id="p-za" role="tabpanel" aria-labelledby="t-za" hidden>
+  <div class="panel"><svg id="zaSvg" viewBox="0 0 575 470" role="img" aria-label="Žaludek – části a míchání"></svg></div>
+  <div class="panel ctrl">
+    <div>
+      <h2>Žaludek – míchačka</h2>
+      <p>Klikni na popisky. Pak žaludek „nakrm“ a sleduj, jak dlouho v něm potrava zůstane.</p>
+    </div>
+    <p id="zaInfo">Klikni na popisek.</p>
+    <div class="row" role="group" aria-label="Potrava">
+      <button class="btn" data-fd="voda">sklenice vody</button><button class="btn" data-fd="rohlik">rohlík</button><button class="btn" data-fd="rizek">řízek s bramborem</button><button class="btn" data-fd="sod">sycená limonáda</button>
+    </div>
+    <div class="meter"><span>v žaludku</span><span class="bar"><i id="zaM"></i></span><b id="zaV"></b></div>
+    <div class="meter"><span>grelin (hlad)</span><span class="bar"><i id="zaG"></i></span><b id="zaGV"></b></div>
+    <p class="read" id="zaRead"></p>
+    <p class="status" id="zaStatus"></p>
+    <p id="zaText"></p>
+    <p class="note">Objem žaludku je <b>1,5–2 l</b>. Po naplnění se <b>česlo i vrátník uzavřou</b> a žaludek potravu promíchá se žaludeční šťávou. <b>Vrátník</b> pak po dávkách pouští tráveninu do dvanáctníku. Tekutiny zůstávají asi <b>15 minut</b>, pevná strava <b>1–4 hodiny</b>. Čas v animaci běží zrychleně.</p>
+  </div>
+</section>
+
+<!-- 3 ŽALUDEČNÍ ŠŤÁVA -->
+<section class="stage" id="p-ks" role="tabpanel" aria-labelledby="t-ks" hidden>
+  <div class="panel"><svg id="ksSvg" viewBox="0 0 520 480" role="img" aria-label="Žaludeční žlázka a vznik žaludeční šťávy"></svg></div>
+  <div class="panel ctrl">
+    <div>
+      <h2>Poněkud kyselo</h2>
+      <p>Žaludeční žlázka má několik typů buněk. Pošli do žaludku sousto a sleduj, co se stane.</p>
+    </div>
+    <div class="row"><button class="btn primary" id="ksGo">Sousto dorazilo do žaludku</button><button class="btn" id="ksPPI" aria-pressed="false">blokátor protonové pumpy</button><button class="btn" id="ksReset">Znovu</button></div>
+    <div class="legend"><span><i style="background:#2a9d8f"></i>G-buňka – gastrin</span><span><i style="background:#e8873a"></i>krycí buňka – HCl</span><span><i style="background:#3b82f6"></i>hlavní buňka – pepsinogen</span><span><i style="background:#c9b26b"></i>hlenová buňka – hlen</span></div>
+    <div class="meter"><span>pH v žaludku</span><span class="bar"><i id="ksM1"></i></span><b id="ksV1"></b></div>
+    <div class="meter"><span>aktivní pepsin</span><span class="bar"><i id="ksM2"></i></span><b id="ksV2"></b></div>
+    <div class="meter"><span>rozštěpené bílkoviny</span><span class="bar"><i id="ksM3"></i></span><b id="ksV3"></b></div>
+    <p class="status" id="ksStatus"></p>
+    <p id="ksText"></p>
+    <p class="note"><b>HCl</b> vytváří kyselé prostředí pro fungování a <b>aktivaci enzymů</b>, <b>dezinfikuje</b> potravu a <b>denaturuje bílkoviny</b> – rozvolní jejich strukturu, takže se k nim enzymy dostanou. <b>Pepsin</b> vzniká z neaktivního <b>pepsinogenu</b> až v kyselém prostředí a štěpí peptidové vazby bílkovin.</p>
+  </div>
+</section>
+
+<!-- 4 OCHRANA A NEMOCI -->
+<section class="stage" id="p-oc" role="tabpanel" aria-labelledby="t-oc" hidden>
+  <div class="panel"><svg id="ocSvg" viewBox="0 0 520 480" role="img" aria-label="Ochrana žaludeční sliznice, vřed a žáha"></svg></div>
+  <div class="panel ctrl">
+    <div class="row" role="group" aria-label="Pohled">
+      <button class="btn" data-ov4="sl" aria-pressed="true">Proč se žaludek nestráví sám</button>
+      <button class="btn" data-ov4="ce">Žáha</button>
+    </div>
+    <div id="ocSl">
+      <p>Vypínej ochranu a sleduj sliznici. Pak vyzkoušej bakterii <i>Helicobacter pylori</i> a léčbu.</p>
+      <div class="chk" role="group" aria-label="Ochrana">
+        <button class="btn" data-oc="hlen" aria-pressed="true">vrstva hlenu (mucin)</button>
+        <button class="btn" data-oc="hco" aria-pressed="true">HCO₃⁻ v hlenu</button>
+        <button class="btn" data-oc="obn" aria-pressed="true">obnova buněk</button>
+      </div>
+      <div class="row" style="margin-top:8px"><button class="btn" id="ocHp" aria-pressed="false">Helicobacter pylori</button><button class="btn" id="ocAb" aria-pressed="false">antibiotika</button><button class="btn" id="ocPPI" aria-pressed="false">blokátor protonové pumpy</button></div>
+    </div>
+    <div id="ocCe" hidden>
+      <p>Česlo uzavírá vstup do žaludku. Když netěsní, kyselý obsah se vrací do jícnu – <b>reflux</b>.</p>
+      <div class="chk" role="group" aria-label="Situace">
+        <button class="btn" data-ce="net" aria-pressed="false">česlo netěsní</button>
+        <button class="btn" data-ce="prej" aria-pressed="false">přejedení</button>
+        <button class="btn" data-ce="leh" aria-pressed="false">lehnout si hned po jídle</button>
+        <button class="btn" data-ce="ant" aria-pressed="false">antacidum</button>
+      </div>
+    </div>
+    <div class="meter"><span id="ocMl">poškození</span><span class="bar"><i id="ocM"></i></span><b id="ocV"></b></div>
+    <p class="status" id="ocStatus"></p>
+    <p id="ocText"></p>
+    <p class="note" id="ocNote"></p>
+    <div class="navic"><b class="tag">NAVÍC – NAD RÁMEC UČEBNICE</b>Za objev, že vředy způsobuje <i>Helicobacter pylori</i>, dostali Barry Marshall a Robin Warren v roce 2005 Nobelovu cenu. Marshall bakterii na důkaz sám vypil a onemocněl zánětem žaludku.</div>
+  </div>
+</section>
+</div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const NS="http://www.w3.org/2000/svg";
+const el=(t,a={},p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const txt=(p,x,y,s,a={})=>{const t=el("text",{x,y,...a},p);t.textContent=s;return t};
+const press=(sel,b)=>$$(sel).forEach(x=>x.setAttribute("aria-pressed",x===b));
+const rnd=i=>{const x=Math.sin(i*12.9898+78.233)*43758.5453;return x-Math.floor(x)};
+const ease=t=>t<0?0:t>1?1:t*t*(3-2*t);
+const meter=(id,v,col)=>{const m=$("#"+id);m.style.width=Math.round(Math.max(0,Math.min(1,v))*100)+"%";if(col)m.style.background=col};
+let tab="p-po";
+$$("nav button").forEach(b=>b.addEventListener("click",()=>{
+  $$("nav button").forEach(x=>{x.setAttribute("aria-selected",x===b);$("#"+x.dataset.p).hidden=x!==b});tab=b.dataset.p;}));
+
+/* ===== 1 POLYKÁNÍ ===== */
+let po="dych",poT=0;
+function drawPo(dt){
+  poT+=dt;const s=$("#poSvg");s.innerHTML="";
+  const cyc=4.5,ph=(poT%cyc)/cyc;
+  // fáze polknutí: 0–0.25 sousto v ústech → hltan, 0.25–0.55 hrtan nahoru + příklopka, 0.55–1 jícen
+  const sw=po==="polk"?ease((ph-.18)/.12)*(1-ease((ph-.62)/.12)):0;     // zvednutí hrtanu a uzavření
+  const vel=po!=="dych"?ease((ph-.18)/.12)*(1-ease((ph-.62)/.12)):0;     // čípek nahoru
+  const lift=-16*sw;
+  // obrys hlavy a krku
+  el("path",{d:"M60 40 C 120 10 260 6 330 40 C 380 62 400 110 396 150 L 392 196 C 388 226 370 246 340 258 L 336 300 L 330 490 L 150 490 L 160 300 C 120 290 80 250 66 200 C 50 150 40 80 60 40 Z",fill:css("--skin"),opacity:.35,stroke:css("--line"),"stroke-width":2},s);
+  // nosní dutina
+  el("path",{d:"M90 110 C 150 96 230 98 300 118 L 300 140 C 230 128 150 128 96 136 Z",fill:css("--air"),stroke:css("--muc2"),"stroke-width":2},s);
+  txt(s,150,122,"nosní dutina",{"font-size":12,"font-weight":600});
+  // tvrdé + měkké patro, čípek
+  el("path",{d:"M110 146 L 270 148",stroke:"#d9c7a8","stroke-width":8,"stroke-linecap":"round"},s);
+  const vx=270,vy=148,vex=316,vey=172-26*vel;
+  el("path",{d:`M${vx} ${vy} Q ${vx+26} ${vy+6-10*vel} ${vex} ${vey}`,stroke:css("--muc2"),"stroke-width":8,fill:"none","stroke-linecap":"round"},s);
+  el("circle",{cx:vex,cy:vey+4,r:6,fill:css("--muc2")},s);
+  // ústní dutina + jazyk
+  el("path",{d:"M100 160 C 150 156 240 158 300 176 L 300 200 C 240 214 160 220 104 210 Z",fill:css("--panel"),opacity:.9},s);
+  el("path",{d:`M120 214 C 160 170 250 168 ${300+10*sw} ${200-6*sw} C ${312} ${230} 300 250 280 258 C 220 262 150 250 120 214 Z`,fill:"#e98b8b",stroke:"#c96f63","stroke-width":2},s);
+  txt(s,190,236,"jazyk",{"font-size":12,"font-weight":600});
+  // hltan – trubice za ústy
+  el("path",{d:"M300 118 C 340 120 352 150 350 200 L 346 300 L 300 300 L 300 250 C 316 230 318 190 300 176 Z",fill:css("--panel"),stroke:css("--muc2"),"stroke-width":2},s);
+  // hrtan (vpředu, vlevo od jícnu) + průdušnice
+  const hx=252,hy=260+lift;
+  el("path",{d:`M${hx} ${hy} L ${hx+46} ${hy} L ${hx+46} ${hy+60} L ${hx+40} 490 L ${hx+6} 490 L ${hx} ${hy+60} Z`,fill:css("--air"),stroke:css("--cart2"),"stroke-width":3},s);
+  for(let y=hy+70;y<480;y+=22)el("line",{x1:hx+4,y1:y,x2:hx+42,y2:y,stroke:css("--cart2"),"stroke-width":3,opacity:.8},s);
+  // příklopka
+  const ang=po==="polk"?-80*sw:0;
+  el("path",{d:`M${hx+46} ${hy} l 0 -30`,stroke:"#c9a227","stroke-width":7,"stroke-linecap":"round",transform:`rotate(${ang} ${hx+46} ${hy})`},s);
+  // jícen (vzadu)
+  el("path",{d:"M304 300 L 346 300 L 344 490 L 306 490 Z",fill:css("--muc"),stroke:css("--muc2"),"stroke-width":2},s);
+  // popisky
+  const lab=(x,y,lx,ly,t,an="start")=>{el("line",{x1:x,y1:y,x2:lx,y2:ly,stroke:css("--ink"),"stroke-width":1},s);txt(s,lx+(an==="end"?-4:4),ly+4,t,{"font-size":12.5,"text-anchor":an})};
+  lab(vex,vey+4,430,176,"čípek");lab(330,150,430,140,"hltan");lab(hx+46,hy-24,430,236,"hrtanová příklopka");
+  lab(hx+20,hy+30,150,300,"hrtan","end");lab(hx+20,420,150,420,"průdušnice","end");lab(325,420,430,420,"jícen");
+  // vzduch / sousto
+  if(po==="dych"){for(let i=0;i<6;i++){const q=(poT*.5+i/6)%1;let x,y;if(q<.4){x=100+q/.4*210;y=126}else if(q<.6){x=310+((q-.4)/.2)*20;y=126+((q-.4)/.2)*140}else{x=hx+23;y=266+((q-.6)/.4)*200}
+      el("circle",{cx:x,cy:y,r:4,fill:css("--vein"),opacity:.8},s)}}
+  else{let bx,by,ok=true;
+    if(ph<.2){bx=180+ph/.2*110;by=196}else if(ph<.38){const q=(ph-.2)/.18;bx=290+q*35;by=196+q*80}
+    else{const q=(ph-.38)/.62;if(po==="polk"){bx=325;by=276+q*200}else{ok=false;bx=hx+23+(1-Math.min(1,q*3))*40;by=276+Math.min(1,q*1.6)*120}}
+    el("ellipse",{cx:bx,cy:by,rx:15,ry:11,fill:css("--food"),stroke:css("--starch"),"stroke-width":2},s);
+    if(!ok&&ph>.5)txt(s,hx+23,hy-40,"kašel!",{"text-anchor":"middle","font-size":16,"font-weight":800,fill:css("--bad")});
+  }
+  const S=$("#poStatus"),T=$("#poText");
+  if(po==="dych"){S.className="status ok";S.textContent="Dýchání";T.innerHTML="Hrtanová příklopka je <b>otevřená</b>, vzduch jde nosní dutinou a hltanem do <b>hrtanu</b> a průdušnice."}
+  else if(po==="polk"){S.className="status ok";S.textContent="Polknutí";T.innerHTML="Hrtan se <b>zvedne</b>, <b>příklopka</b> uzavře vstup do dýchacích cest, <b>čípek</b> uzavře nosohltan. Sousto jde do <b>jícnu</b>. Polož si prsty na ohryzek a polkni – ucítíš, jak se hrtan zvedá."}
+  else{S.className="status bad";S.textContent="Zaskočilo!";T.innerHTML="Kdo při jídle mluví nebo se směje, má hrtan otevřený – příklopka nezakryje vstup a sousto může <b>zaskočit do dýchacích cest</b>. Tělo se ho snaží vykašlat."}
+}
+$$("[data-po]").forEach(b=>b.onclick=()=>{po=b.dataset.po;poT=0;press("[data-po]",b)});
+
+/* ===== 2 ŽALUDEK ===== */
+const ZP={cesl:["Česlo (cardia)","svěrač, který uzavírá vstup z jícnu do žaludku"],dno:["Dno žaludku","leží nahoře pod bránicí – hromadí se v něm plyny"],telo:["Tělo žaludku","hlavní část; míchá potravu se žaludeční šťávou"],vrat:["Vrátník (pylorus)","svěrač na konci žaludku – dávkuje tráveninu do dvanáctníku"],male:["Malé zakřivení","kolem něj rychle protékají tekutiny (bonus)"],velke:["Velké zakřivení","u něj se zdržuje pevná potrava (bonus)"],dvan:["Dvanáctník","první část tenkého střeva – podrobně ve 3. hodině"],jicen:["Jícen","přivádí sousto do žaludku"]};
+const FD={voda:{n:"sklenice vody",dur:15,vol:.25,sol:0},rohlik:{n:"rohlík",dur:90,vol:.35,sol:1},rizek:{n:"řízek s bramborem",dur:240,vol:.7,sol:1},sod:{n:"sycená limonáda",dur:15,vol:.3,sol:0,gas:1}};
+let zaSel=null,zaT=0,zaFill=0,zaFood=null,zaMin=0,zaGas=0,zaBurp=0,grel=.5,zaLast=0;
+function drawZa(dt){
+  zaT+=dt;const s=$("#zaSvg");s.innerHTML="";
+  const sim=dt*12;  // 1 s = 12 min
+  if(zaFood){zaMin+=sim;const f=FD[zaFood];const left=Math.max(0,1-zaMin/f.dur);zaFill=f.vol*(.12+.88*left);if(zaMin>=f.dur){zaFill=f.vol*.08;zaLast=zaFood;zaFood=null}}
+  else zaFill=Math.max(.05,zaFill-sim*.002);
+  grel+= ((zaFill>.15?.05:1)-grel)*Math.min(1,sim/40);
+  if(zaFood==="sod")zaGas=Math.min(.7,zaGas+dt*.12);
+  if(zaGas>0&&zaGas>.6){zaBurp=1;zaGas=.1}zaBurp=Math.max(0,zaBurp-dt*.8);
+  const mix=zaFood&&FD[zaFood].sol?1:zaFood?.4:0;
+  const w=reduce?0:Math.sin(zaT*3)*6*mix;
+  const cls=k=>"part"+(zaSel===k?" sel":"");
+  // jícen
+  el("path",{d:"M214 20 L 240 20 L 246 92 L 222 98 Z",fill:css("--muc"),stroke:css("--muc2"),"stroke-width":2,class:cls("jicen"),"data-k":"jicen"},s);
+  // žaludek
+  const g=`M222 98 C 196 84 170 98 168 132 C 164 196 176 300 230 360 C 268 402 322 404 352 380 L 380 360 L 372 330 C 346 340 318 334 300 312 C 270 270 262 200 268 140 C 270 118 258 102 246 92 Z`;
+  el("path",{d:g,fill:"#f3b0a8",stroke:"#c0605a","stroke-width":3,class:cls("telo"),"data-k":"telo"},s);
+  // obsah
+  const top=380-zaFill*300;
+  const cp=el("clipPath",{id:"zc"},el("defs",{},s));el("path",{d:g},cp);
+  const fc=zaFood?(FD[zaFood].sol?css("--food"):"#bfe3f2"):(zaLast&&FD[zaLast].sol?css("--food"):"#bfe3f2");
+  el("path",{d:`M140 ${top} Q 220 ${top+w} 290 ${top} T 400 ${top} L 400 420 L 140 420 Z`,fill:fc,opacity:.9,"clip-path":"url(#zc)"},s);
+  if(mix)for(let i=0;i<10;i++){const x=190+rnd(i)*120+Math.sin(zaT*2+i)*10,y=Math.max(top+14,250)+rnd(i+5)*90+Math.cos(zaT*2+i)*8;el("circle",{cx:x,cy:y,r:3,fill:"#a5802f",opacity:.6,"clip-path":"url(#zc)"},s)}
+  // plyn ve dně
+  const gasR=10+40*Math.max(zaGas,.12);
+  el("circle",{cx:206,cy:130,r:gasR,fill:"#ffffff",opacity:.55,stroke:"#9bb8cc","stroke-dasharray":"3 3","clip-path":"url(#zc)"},s);
+  if(zaGas>.2||zaBurp>0)txt(s,206,134,"plyn",{"text-anchor":"middle","font-size":11,fill:css("--muted")});
+  if(zaBurp>0)txt(s,250,14+zaBurp*0,"říhnutí!",{"text-anchor":"middle","font-size":15,"font-weight":800,fill:css("--accent"),opacity:zaBurp});
+  // svaly – stahy
+  if(mix)el("path",{d:g,fill:"none",stroke:"#c0605a","stroke-width":3+4*(.5+.5*Math.sin(zaT*3)),opacity:.5},s);
+  // česlo a vrátník
+  const open=zaFood?0:1;
+  el("rect",{x:218,y:88,width:30,height:10,rx:4,fill:"#8a3a2e",class:cls("cesl"),"data-k":"cesl",transform:"rotate(8 233 93)"},s);
+  const vOpen=zaFood&&Math.sin(zaT*2.2)>.6;
+  el("rect",{x:366,y:336,width:12,height:30,rx:4,fill:vOpen?"#2a9d8f":"#8a3a2e",class:cls("vrat"),"data-k":"vrat",transform:"rotate(-35 372 351)"},s);
+  // dvanáctník
+  el("path",{d:"M378 352 C 410 340 440 360 444 400 C 446 440 420 460 390 456",fill:"none",stroke:"#e79a8c","stroke-width":22,"stroke-linecap":"round",class:cls("dvan"),"data-k":"dvan"},s);
+  if(vOpen)el("circle",{cx:402,cy:352,r:6,fill:fc},s);
+  // neviditelné zóny pro dno, zakřivení
+  el("circle",{cx:200,cy:128,r:30,fill:"transparent",class:cls("dno"),"data-k":"dno"},s);
+  // popisky
+  const L=[["jicen",230,40,100,40,"jícen"],["cesl",236,93,100,96,"česlo"],["dno",196,122,100,150,"dno žaludku"],["velke",176,240,100,240,"velké zakřivení"],["telo",230,260,100,300,"tělo žaludku"],["male",276,220,470,200,"malé zakřivení"],["vrat",372,350,470,300,"vrátník"],["dvan",444,410,470,440,"dvanáctník"]];
+  L.forEach(([k,x,y,lx,ly,t])=>{el("line",{x1:x,y1:y,x2:lx,y2:ly,stroke:css("--ink"),"stroke-width":1},s);txt(s,lx+(lx<200?-4:4),ly+4,t,{"font-size":12.5,"text-anchor":lx<200?"end":"start","font-weight":zaSel===k?700:500,fill:zaSel===k?css("--accent"):css("--ink"),"data-k":k,style:"cursor:pointer"})});
+  // texty
+  meter("zaM",zaFill/.75);$("#zaV").textContent=Math.round(zaFill*2.5*10)/10+" l";
+  meter("zaG",grel,grel>.6?css("--warn"):css("--ok"));$("#zaGV").textContent=grel>.6?"hlad":"sytost";
+  const h=Math.floor(zaMin/60),m=Math.floor(zaMin%60);
+  $("#zaRead").textContent=zaFood?`${FD[zaFood].n} · uplynulo ${h} h ${m} min`:zaLast?`${FD[zaLast].n}: odešlo do dvanáctníku za ${FD[zaLast].dur>=60?Math.floor(FD[zaLast].dur/60)+" h "+(FD[zaLast].dur%60?FD[zaLast].dur%60+" min":""):FD[zaLast].dur+" min"}`:"žaludek je prázdný";
+  const S=$("#zaStatus"),T=$("#zaText");
+  if(zaFood){S.className="status warn";S.textContent=FD[zaFood].sol?"Míchání":"Tekutina protéká";T.innerHTML=FD[zaFood].sol?"Česlo i vrátník jsou <b>uzavřené</b>, stěna žaludku potravu <b>míchá</b> se žaludeční šťávou. Vrátník po <b>dávkách</b> pouští tráveninu (chymus) do dvanáctníku.":"Tekutina protéká kolem malého zakřivení a v žaludku zůstane jen asi <b>15 minut</b>."+(FD[zaFood].gas?" Plyn ze sycené limonády se hromadí ve <b>dně žaludku</b>.":"")}
+  else if(grel>.6){S.className="status bad";S.textContent="Kručí v břiše";T.innerHTML="Prázdný žaludek tvoří hormon <b>grelin</b>. V mezimozku (hypotalamu) se naváže na receptory a vyvolá <b>pocit hladu</b>. Stahy prázdného žaludku prohánějí plyny – <b>kručí v břiše</b>."}
+  else{S.className="status ok";S.textContent="Žaludek se vyprázdnil";T.innerHTML="Žaludek se nikdy zcela nevyprázdní. Grelinu zatím přibývá jen pomalu."}
+}
+$("#zaSvg").addEventListener("pointerdown",e=>{const k=e.target.dataset&&e.target.dataset.k;if(k){zaSel=k;$("#zaInfo").innerHTML=`<b>${ZP[k][0]}</b> – ${ZP[k][1]}`}});
+$$("[data-fd]").forEach(b=>b.onclick=()=>{zaFood=b.dataset.fd;zaMin=0;press("[data-fd]",b);if(FD[zaFood].gas)zaGas=.2});
+let gasTimer=0;
+
+/* ===== 3 ŽALUDEČNÍ ŠŤÁVA ===== */
+let ks=0,ksT=0,ppi=false,pH=5,pep=0,dig=0,gas=[],hp=[],pg=[];
+function drawKs(dt){
+  ksT+=dt;if(ks>0)ks+=dt;const s=$("#ksSvg");s.innerHTML="";
+  const gastrin=ks>0?ease((ks-.5)/1.5):0;
+  const pump=gastrin*(ppi?.12:1);
+  pH+=((5-3.2*pump)-pH)*Math.min(1,dt*.5);
+  const acid=Math.max(0,Math.min(1,(4.5-pH)/2.5));
+  pep+=((ks>1.5?acid:0)-pep)*Math.min(1,dt*.6);
+  if(ks>2)dig=Math.min(1,dig+dt*.08*pep);
+  // dutina žaludku nahoře
+  el("rect",{x:0,y:0,width:520,height:150,fill:acid>.4?"#fde3dc":"#f4efe6"},s);
+  txt(s,12,20,"dutina žaludku",{"font-size":12,"font-weight":700,fill:css("--muted")});
+  // bílkoviny: složené → rozvolněné → rozstříhané
+  for(let i=0;i<4;i++){const x0=60+i*120,y0=78;const unf=acid;let d=`M${x0} ${y0}`;const n=12;
+    for(let k=1;k<=n;k++){const t=k/n;const fx=x0+t*80,fy=y0+Math.sin(t*12+i)*16*(1-unf);const cx=x0+40+Math.cos(t*6.3+i)*26,cy=y0+Math.sin(t*6.3+i)*22;const x=cx*(1-unf)+fx*unf,y=cy*(1-unf)+fy*unf;d+=` L ${x.toFixed(1)} ${y.toFixed(1)}`}
+    const cuts=Math.floor(dig*4);
+    el("path",{d,fill:"none",stroke:"#7a5b2e","stroke-width":4,"stroke-linecap":"round","stroke-dasharray":cuts?`${18-cuts*2} ${cuts*3}`:"none"},s)}
+  txt(s,508,20,acid>.4?"bílkoviny denaturované":"bílkoviny z potravy",{"font-size":11,"text-anchor":"end",fill:css("--muted")});
+  // ionty H+ a Cl- v dutině
+  for(let i=0;i<Math.round(acid*16);i++){const x=20+rnd(i)*480,y=30+rnd(i+30)*110;txt(s,x,y,i%2?"Cl⁻":"H⁺",{"font-size":11,"font-weight":700,fill:i%2?"#2a9d8f":css("--bad")})}
+  // pepsin / pepsinogen v dutině
+  for(let i=0;i<5;i++){const x=80+i*90+Math.sin(ksT+i)*10,y=128;const act=pep>i/5+.05;
+    if(ks>1.2){if(act)el("path",{d:`M${x} ${y} L${x+10} ${y-7} A12 12 0 1 0 ${x+10} ${y+7} Z`,fill:"#3b82f6"},s);else el("circle",{cx:x,cy:y,r:9,fill:"#9fb6d8",stroke:"#3b82f6","stroke-dasharray":"2 2"},s)}}
+  // žlázka – jamka
+  el("path",{d:"M150 150 L 150 455 Q 260 480 370 455 L 370 150",fill:"#f7d9d4",stroke:"#c0605a","stroke-width":2},s);
+  el("path",{d:"M232 150 L 232 430 Q 260 446 288 430 L 288 150",fill:acid>.4?"#fde3dc":"#f4efe6"},s);
+  // buňky: hlenové nahoře, krycí + hlavní uprostřed, G dole
+  const cell=(x,y,w,h,col,lab,k)=>{el("rect",{x,y,width:w,height:h,rx:12,fill:col,stroke:"#00000030"},s);if(lab)txt(s,x+w/2,y+h/2+4,lab,{"text-anchor":"middle","font-size":10.5,"font-weight":700,fill:"#fff"})};
+  [[160,155],[290,155]].forEach(([x,y])=>cell(x,y,70,50,"#c9b26b","hlenová"));
+  [[160,215],[290,280]].forEach(([x,y])=>cell(x,y,70,58,"#e8873a","krycí"));
+  [[160,285],[290,215]].forEach(([x,y])=>cell(x,y,70,58,"#3b82f6","hlavní"));
+  cell(196,360,128,50,"#2a9d8f","G-buňka");
+  // hlen
+  el("rect",{x:150,y:150,width:220,height:6,fill:"#e8d79a"},s);
+  // gastrin cestou krve
+  if(ks>.3){for(let i=0;i<6;i++){const q=((ks-.3)*.5+i/6)%1;const x=260+Math.sin(q*6.28)*120,y=380-q*140;el("circle",{cx:x<230?Math.min(x,148):Math.max(x,372),cy:y,r:4,fill:"#2a9d8f",opacity:gastrin},s)}
+    txt(s,440,330,"gastrin",{"font-size":12,"font-weight":700,fill:"#2a9d8f",opacity:gastrin});txt(s,440,346,"(krví)",{"font-size":11,fill:css("--muted"),opacity:gastrin})}
+  // H+ z krycích buněk do jamky
+  if(pump>.05){[[230,244],[290,309]].forEach(([x,y],j)=>{for(let k=0;k<3;k++){const q=(ksT*.8+k/3+j*.2)%1;const xx=x+(j?-1:1)*q*24;const yy=y-q*130;txt(s,xx,yy,k%2?"Cl⁻":"H⁺",{"font-size":11,"font-weight":800,fill:k%2?"#2a9d8f":css("--bad"),opacity:pump*(1-q*.5)})}})}
+  if(ppi){[[218,244],[302,309]].forEach(([x,y])=>{el("line",{x1:x-8,y1:y-8,x2:x+8,y2:y+8,stroke:css("--bad"),"stroke-width":3},s);el("line",{x1:x+8,y1:y-8,x2:x-8,y2:y+8,stroke:css("--bad"),"stroke-width":3},s)})}
+  // pepsinogen z hlavních
+  if(ks>1.2){[[230,314],[290,244]].forEach(([x,y],j)=>{const q=(ksT*.5+j*.5)%1;el("circle",{cx:x+(j?-1:1)*q*24+(j?-0:0),cy:y-q*150,r:6,fill:"#9fb6d8",stroke:"#3b82f6","stroke-dasharray":"2 2"},s)})}
+  // ukazatele
+  meter("ksM1",(7-pH)/6,pH<3?css("--bad"):pH<4.5?css("--warn"):css("--ok"));$("#ksV1").textContent=pH.toFixed(1).replace(".",",");
+  meter("ksM2",pep);$("#ksV2").textContent=Math.round(pep*100)+" %";
+  meter("ksM3",dig);$("#ksV3").textContent=Math.round(dig*100)+" %";
+  const S=$("#ksStatus"),T=$("#ksText");
+  if(ks===0){S.className="status";S.textContent="Žaludek čeká";T.innerHTML="Klikni na „Sousto dorazilo do žaludku“."}
+  else if(ks<1.6){S.className="status warn";S.textContent="1 · gastrin";T.innerHTML="Sousto podráždí sliznici – <b>G-buňky</b> vyloučí hormon <b>gastrin</b>. Krví se dostane ke krycím a hlavním buňkám."}
+  else if(ppi){S.className="status bad";S.textContent="Protonová pumpa zablokovaná";T.innerHTML="Krycí buňky nemohou čerpat <b>H⁺</b> – pH zůstává vysoké, <b>pepsinogen se neaktivuje</b> a bílkoviny se štěpí jen málo. Takové léky se používají při vředech a žáze, aby se snížila kyselost."}
+  else if(pep<.6){S.className="status warn";S.textContent="2 · HCl";T.innerHTML="<b>Krycí buňky</b> vylučují <b>H⁺ a Cl⁻ odděleně</b> (H⁺ čerpá protonová pumpa za spotřeby ATP) – vzniká HCl, pH klesá. Bílkoviny se <b>denaturují</b> (rozvolní)."}
+  else{S.className="status ok";S.textContent="3 · pepsin štěpí bílkoviny";T.innerHTML="Z <b>hlavních buněk</b> přichází neaktivní <b>pepsinogen</b>. V kyselém prostředí se změní na aktivní <b>pepsin</b>, který stříhá rozvolněné bílkoviny na kratší řetězce."}
+}
+$("#ksGo").onclick=()=>{if(ks===0)ks=.01};
+$("#ksPPI").onclick=()=>{ppi=!ppi;$("#ksPPI").setAttribute("aria-pressed",ppi)};
+$("#ksReset").onclick=()=>{ks=0;pH=5;pep=0;dig=0};
+
+/* ===== 4 OCHRANA A NEMOCI ===== */
+const OC={hlen:true,hco:true,obn:true};let ocView="sl",hpOn=false,abOn=false,ppiOn=false,dmg=0,hpN=0,ocT=0;
+const CE={net:false,prej:false,leh:false,ant:false};let refl=0;
+function drawOc(dt){
+  ocT+=dt;const s=$("#ocSvg");s.innerHTML="";
+  if(ocView==="sl"){
+    if(hpOn&&!abOn)hpN=Math.min(1,hpN+dt*.25);else hpN=Math.max(0,hpN-dt*(abOn?.3:0));
+    if(!hpOn)hpN=0;
+    const muc=OC.hlen?1-.7*hpN:0, hco=OC.hco&&OC.hlen?1-.5*hpN:0;
+    const acid=ppiOn?.35:1;
+    const prot=.55*muc+.35*hco+(OC.obn?.25:0);
+    const attack=Math.max(0,acid-prot);
+    dmg=Math.max(0,Math.min(1,dmg+dt*(attack*.35-(OC.obn?.06:0)-(attack===0?.05:0))));
+    // dutina
+    el("rect",{x:0,y:0,width:520,height:170,fill:"#fde3dc"},s);txt(s,12,20,"dutina žaludku – HCl a pepsin",{"font-size":12,"font-weight":700,fill:css("--muted")});
+    for(let i=0;i<Math.round(22*acid);i++){const x=10+rnd(i)*500,y=34+rnd(i+9)*120+Math.sin(ocT*2+i)*4;txt(s,x,y,"H⁺",{"font-size":11,"font-weight":800,fill:css("--bad")})}
+    // hlen
+    const mh=90*muc;
+    if(mh>2){el("rect",{x:0,y:250-mh,width:520,height:mh,fill:"#efe1a8",opacity:.95},s);txt(s,508,250-mh+16,"hlen s mucinem",{"font-size":11.5,"text-anchor":"end","font-weight":700})}
+    if(hco>0)for(let i=0;i<Math.round(14*hco);i++){const x=20+rnd(i+50)*480,y=250-mh*rnd(i+70)*.9;txt(s,x,y,"HCO₃⁻",{"font-size":10,"font-weight":700,fill:"#2f6fb3"})}
+    // H+ pronikající hlenem
+    if(attack>0)for(let i=0;i<Math.round(attack*10);i++){const q=(ocT*.6+i/10)%1;txt(s,30+rnd(i+90)*460,170+q*(80+mh*0),"H⁺",{"font-size":11,"font-weight":800,fill:css("--bad"),opacity:.8})}
+    // epitel
+    const N=10,cw=52;
+    for(let i=0;i<N;i++){const x=i*cw,center=Math.abs(i-4.5)<2.2;const d=center?dmg:dmg*.25;const h=170*(1-d*.75);
+      el("rect",{x:x+2,y:250+(170-h),width:cw-4,height:h,rx:6,fill:d>.5?"#d98a80":"#f4c9c2",stroke:"#c0605a","stroke-width":1.5},s);
+      el("ellipse",{cx:x+cw/2,cy:250+(170-h)+h*.6,rx:8,ry:11,fill:"#c0605a",opacity:.7},s)}
+    el("rect",{x:0,y:420,width:520,height:60,fill:"#e9d4cf"},s);txt(s,12,456,"podslizniční vazivo s cévami",{"font-size":11.5,fill:css("--muted")});
+    if(dmg>.7){el("path",{d:"M190 420 Q 260 470 330 420",fill:"none",stroke:css("--bad"),"stroke-width":5},s);txt(s,260,474,"vřed – hrozí krvácení",{"text-anchor":"middle","font-size":12,"font-weight":800,fill:css("--bad")})}
+    // helicobacter
+    if(hpN>.02)for(let i=0;i<Math.round(hpN*7);i++){const x=40+i*66+Math.sin(ocT*3+i)*6,y=250-mh*.4;let d=`M${x} ${y}`;for(let k=1;k<=8;k++)d+=` L ${x+k*4} ${y+Math.sin(k*1.4+ocT*6)*4}`;el("path",{d,stroke:"#2e7d32","stroke-width":4,fill:"none","stroke-linecap":"round"},s)}
+    meter("ocM",dmg,dmg>.7?css("--bad"):dmg>.3?css("--warn"):css("--ok"));$("#ocV").textContent=Math.round(dmg*100)+" %";$("#ocMl").textContent="poškození stěny";
+    const S=$("#ocStatus"),T=$("#ocText");
+    if(dmg>.7){S.className="status bad";S.textContent="Peptický vřed";T.innerHTML="Kyselina a pepsin natrávily stěnu žaludku. Hrozí <b>krvácení</b> do žaludku nebo <b>perforace</b> (protržení) stěny."+(hpOn&&!abOn?" Příčinou je <i>Helicobacter pylori</i> – pomohou <b>antibiotika</b>.":"")}
+    else if(attack>0){S.className="status warn";S.textContent="Sliznice je napadána";T.innerHTML="Ochrana nestačí – H⁺ pronikají k buňkám sliznice."+(hpOn&&!abOn?" <i>Helicobacter pylori</i> narušuje vrstvu hlenu.":"")}
+    else{S.className="status ok";S.textContent=dmg>.05?"Sliznice se hojí":"Sliznice je chráněná";T.innerHTML="Vrstva <b>hlenu s mucinem</b> a zásadité <b>HCO₃⁻</b> oddělují buňky od kyseliny; buňky se navíc obnovují každé 3–7 dní."+(ppiOn?" <b>Blokátor protonové pumpy</b> snížil kyselost.":"")}
+    $("#ocNote").innerHTML="Vřed (řec. pepsis = trávení) vzniká v <b>žaludku i dvanáctníku</b>. Léčba: <b>antibiotika</b> proti bakterii, podpůrně léky <b>blokující protonovou pumpu</b> krycích buněk.";
+  } else {
+    const leak=CE.net?1:0;const press_=(CE.prej?1:.3)+(CE.leh?.6:0);const acid=CE.ant?.25:1;
+    const tgt=leak*Math.min(1,press_)*acid;refl+=(tgt-refl)*Math.min(1,dt*.8);
+    // jícen
+    el("path",{d:"M226 10 L 266 10 L 270 220 L 230 222 Z",fill:"#f4c9c2",stroke:"#c0605a","stroke-width":2},s);
+    if(refl>.05){el("path",{d:`M232 ${222-refl*190} L 268 ${222-refl*190} L 270 220 L 230 222 Z`,fill:"#e7c95a",opacity:.8},s);
+      for(let i=0;i<Math.round(refl*8);i++){const y=220-((ocT*.5+i/8)%1)*refl*190;txt(s,240+(i%2)*14,y,"H⁺",{"font-size":11,"font-weight":800,fill:css("--bad")})}}
+    txt(s,282,60,"jícen",{"font-size":12.5});
+    if(refl>.3){txt(s,282,120,"pálení žáhy",{"font-size":14,"font-weight":800,fill:css("--bad")});txt(s,282,138,"(za hrudní kostí)",{"font-size":11,fill:css("--muted")})}
+    // bránice
+    el("path",{d:"M40 236 Q 260 200 480 236",fill:"none",stroke:"#c46a5a","stroke-width":7,opacity:.6},s);txt(s,476,256,"bránice",{"font-size":11,"text-anchor":"end",fill:css("--muted")});
+    // žaludek (vleže otočený)
+    const rot=CE.leh?-70:0;
+    const g=el("g",{transform:`rotate(${rot} 250 240)`},s);
+    el("path",{d:"M232 222 C 200 210 170 230 168 270 C 164 340 190 420 250 450 C 300 470 350 440 360 400 L 330 380 C 300 400 280 380 274 340 C 266 300 268 260 270 236 Z",fill:"#f3b0a8",stroke:"#c0605a","stroke-width":3},g);
+    const lvl=CE.prej?250:330;
+    const cp=el("clipPath",{id:"ceC"},el("defs",{},s));el("path",{d:"M232 222 C 200 210 170 230 168 270 C 164 340 190 420 250 450 C 300 470 350 440 360 400 L 330 380 C 300 400 280 380 274 340 C 266 300 268 260 270 236 Z",transform:`rotate(${rot} 250 240)`},cp);
+    el("rect",{x:0,y:lvl,width:520,height:300,fill:"#e7c95a",opacity:.8,"clip-path":"url(#ceC)"},s);
+    // česlo
+    el("rect",{x:228,y:214,width:44,height:12,rx:5,fill:CE.net?"#d9a0a0":"#8a3a2e",stroke:CE.net?css("--bad"):"none","stroke-width":2,"stroke-dasharray":CE.net?"4 3":""},s);
+    txt(s,190,206,"česlo",{"font-size":12.5,"text-anchor":"end"});el("line",{x1:194,y1:204,x2:228,y2:218,stroke:css("--ink")},s);
+    if(CE.ant)txt(s,250,300,"antacidum neutralizuje",{"text-anchor":"middle","font-size":11.5,"font-weight":700,fill:"#2f6fb3"});
+    meter("ocM",refl,refl>.5?css("--bad"):refl>.2?css("--warn"):css("--ok"));$("#ocV").textContent=Math.round(refl*100)+" %";$("#ocMl").textContent="reflux";
+    const S=$("#ocStatus"),T=$("#ocText");
+    if(!CE.net){S.className="status ok";S.textContent="Česlo těsní";T.innerHTML="Obsah žaludku zůstává v žaludku, ani v leže se nevrací."}
+    else if(refl>.3){S.className="status bad";S.textContent="Pálení žáhy";T.innerHTML="Netěsnící česlo propouští kyselý obsah do <b>jícnu</b> – <b>reflux</b>. Kyselina dráždí sliznici jícnu, cítíme <b>pálení za hrudní kostí</b>."+(CE.prej||CE.leh?" Přejedení a ležení hned po jídle žáhu zhoršují.":"")}
+    else{S.className="status warn";S.textContent="Česlo netěsní – zatím mírně";T.innerHTML=CE.ant?"<b>Antacidum</b> (slabá zásada) neutralizuje kyselinu, takže reflux tolik nepálí.":"Při klidu a malé porci se obsah vrací jen málo. Zkus přejedení nebo leh po jídle."}
+    $("#ocNote").innerHTML="Prevence žáhy: <b>klid při jídle a po něm, nepřejídat se</b>. Léky: <b>antacida</b> (ant = proti, acidum = kyselina) – slabé zásady, a léky snižující kyselost.";
+  }
+}
+$$("[data-ov4]").forEach(b=>b.onclick=()=>{ocView=b.dataset.ov4;press("[data-ov4]",b);$("#ocSl").hidden=ocView!=="sl";$("#ocCe").hidden=ocView!=="ce"});
+$$("[data-oc]").forEach(b=>b.onclick=()=>{const k=b.dataset.oc;OC[k]=!OC[k];b.setAttribute("aria-pressed",OC[k])});
+$("#ocHp").onclick=()=>{hpOn=!hpOn;$("#ocHp").setAttribute("aria-pressed",hpOn);if(!hpOn){abOn=false;$("#ocAb").setAttribute("aria-pressed",false)}};
+$("#ocAb").onclick=()=>{abOn=!abOn;$("#ocAb").setAttribute("aria-pressed",abOn)};
+$("#ocPPI").onclick=()=>{ppiOn=!ppiOn;$("#ocPPI").setAttribute("aria-pressed",ppiOn)};
+$$("[data-ce]").forEach(b=>b.onclick=()=>{const k=b.dataset.ce;CE[k]=!CE[k];b.setAttribute("aria-pressed",CE[k])});
+
+/* ===== SMYČKA ===== */
+let last=0;
+function loop(now){now=now??performance.now();const dt=Math.min(.05,(now-(last||now))/1000);last=now;
+  if(tab==="p-po")drawPo(dt);if(tab==="p-za")drawZa(dt);if(tab==="p-ks")drawKs(dt);if(tab==="p-oc")drawOc(dt);
+  requestAnimationFrame(loop)}
+drawPo(0);drawZa(0);drawKs(0);drawOc(0);requestAnimationFrame(loop);
+</script>
+</body>
+</html>
