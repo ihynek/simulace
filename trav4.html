@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Játra a slinivka břišní</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: laboratorní pult jako u předchozích animací – záložky, vlevo pokus, vpravo ovládání a vysvětlení */
+:root{
+  --bg:#f3f5f7; --panel:#ffffff; --ink:#18202a; --muted:#5b6673; --line:#d9dfe5;
+  --art:#d1263b; --vein:#2f6fd6; --skin:#f1d3c0; --skin2:#d9a98c; --muc:#f0a7a7; --muc2:#d77b7b; --cart:#dfe6ee; --cart2:#9fb0c2;
+  --lung:#f3b0ae; --lung2:#d9827f; --air:#d8ecfb; --mucus:#cfe3a6; --hi:#f2b705; --upper:#3b82f6; --lower:#e8873a;
+  --accent:#b3122b; --enamel:#fbfaf3; --dentin:#ecd9a6; --pulp:#e06a6a; --bone:#e9dcc6; --gum:#f2a3a8; --plaque:#e8cf5a; --caries:#5a3a1c; --tI:#3b82f6; --tC:#e8873a; --tP:#2a9d8f; --tM:#8b5cf6; --food:#e8c98f; --starch:#b07a2a; --ok:#1e8a3c; --bad:#c0392b; --warn:#c97a00; --navic:#4b3fd0; --navicbg:#eef0ff;
+  --f-display:"Familjen Grotesk","Helvetica Neue",Arial,sans-serif;
+  --f-body:"IBM Plex Sans","Segoe UI",Arial,sans-serif;
+  --f-mono:"IBM Plex Mono",Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#12161b; --panel:#1b2128; --ink:#e8ecf0; --muted:#9aa5b1; --line:#2c343d;
+  --art:#ff5a6a; --vein:#6aa2ff; --skin:#6b5446; --skin2:#8a6b58; --muc:#8a4a4a; --muc2:#a85f5f; --cart:#3a4655; --cart2:#6d8199;
+  --lung:#8a4c4b; --lung2:#a8605d; --air:#1e3346; --mucus:#5d7a2e; --hi:#ffd23f; --upper:#6aa2ff; --lower:#f0a030;
+  --accent:#e0405a; --enamel:#e8e6dc; --dentin:#b59c63; --pulp:#c24b4b; --bone:#5d5244; --gum:#a8606a; --plaque:#b59a2a; --caries:#2a1a0c; --tI:#6aa2ff; --tC:#f0a030; --tP:#4cc0b0; --tM:#a99cff; --food:#8a7244; --starch:#e0b060; --ok:#4cc46d; --bad:#ff6b5a; --warn:#f0a030; --navic:#a99cff; --navicbg:#25233d; color-scheme:dark}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.5;margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 40px}
+.wrap{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 20px}
+h1{font-family:var(--f-display);font-size:clamp(1.7rem,3.4vw,2.4rem);margin:0;letter-spacing:-.01em;text-wrap:balance}
+h1 span{color:var(--art)}
+.sub{color:var(--muted);margin:0;font-size:.95rem}
+nav{display:flex;flex-wrap:wrap;gap:6px;border-bottom:2px solid var(--line)}
+nav button{font:600 1rem var(--f-body);background:none;border:0;color:var(--muted);padding:10px 14px;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px}
+nav button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--vein);outline-offset:2px}
+.stage{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:760px){.stage{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px;min-width:0}
+.panel h2{font-family:var(--f-display);font-size:1.3rem;margin:0 0 6px}
+.panel p{margin:0 0 10px}
+.ctrl{display:flex;flex-direction:column;gap:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{font:600 .95rem var(--f-body);padding:9px 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:var(--panel)}
+.status{font-family:var(--f-display);font-size:1.15rem;margin:0}
+.status.ok{color:var(--ok)} .status.bad{color:var(--bad)} .status.warn{color:var(--warn)}
+.note{font-size:.9rem;color:var(--muted);border-top:1px solid var(--line);padding-top:10px;margin:0}
+.navic{font-size:.9rem;background:var(--navicbg);border-left:4px solid var(--navic);padding:8px 12px;border-radius:6px;margin:0}
+.navic b.tag{color:var(--navic);font-size:.75rem;letter-spacing:.04em;display:block;margin-bottom:2px}
+svg{display:block;width:100%;height:auto}
+svg text{font-family:var(--f-body);fill:var(--ink)}
+label.sl{display:flex;flex-direction:column;gap:4px;font-weight:500}
+label.sl output{font-family:var(--f-mono);color:var(--accent);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.read{font-family:var(--f-mono);font-size:1.1rem;font-variant-numeric:tabular-nums;margin:0}
+.part{cursor:pointer;transition:opacity .2s}
+svg.dim .part:not(.sel){opacity:.3}
+.part.sel{filter:drop-shadow(0 0 5px var(--hi)) drop-shadow(0 0 2px var(--hi))}
+.score{font-family:var(--f-mono);font-size:1rem;color:var(--muted)}
+table.air{border-collapse:collapse;width:100%;font-size:.92rem}
+table.air td,table.air th{border:1px solid var(--line);padding:4px 8px;text-align:left}
+table.air th{background:var(--bg)}
+table.air td.on{background:var(--accent);color:#fff;font-weight:700}
+.chk{display:flex;flex-wrap:wrap;gap:6px}
+.big{font-family:var(--f-display);font-size:2rem;font-weight:700;margin:0;font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+.meter{display:grid;grid-template-columns:110px 1fr 54px;gap:8px;align-items:center;font-size:.92rem}
+.meter .bar{height:12px;border-radius:6px;background:var(--line);overflow:hidden}
+.meter .bar i{display:block;height:100%;background:var(--vein);border-radius:6px}
+.meter b{font-family:var(--f-mono);font-weight:500;text-align:right}
+.chk .btn{padding:7px 12px}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:.88rem}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{width:14px;height:14px;border-radius:3px;display:inline-block}
+ul.off{margin:0;padding-left:20px;font-size:.95rem}
+ul.off li{margin-bottom:4px}
+.meter{display:grid;grid-template-columns:120px 1fr 64px;gap:8px;align-items:center;font-size:.92rem}
+.meter .bar{height:12px;border-radius:6px;background:var(--line);overflow:hidden}
+.meter .bar i{display:block;height:100%;border-radius:6px;background:var(--vein)}
+.meter b{font-family:var(--f-mono);font-weight:500;text-align:right}
+.steps{display:flex;flex-wrap:wrap;gap:6px}
+.steps .btn{font-weight:700}
+.steps .btn.done{background:var(--ok);color:#fff;border-color:var(--ok)}
+.tok{display:inline-block}
+
+.face{transition:fill .3s}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Játra <span>a slinivka břišní</span></h1>
+  <p class="sub">Interaktivní pokusy ke 4. hodině · Trávicí soustava</p>
+</header>
+
+<nav role="tablist" aria-label="Pokusy">
+  <button role="tab" id="t-ja" aria-selected="true" data-p="p-ja">1 · Co dělají játra</button>
+  <button role="tab" id="t-zl" aria-selected="false" data-p="p-zl">2 · Žluč a žloutenka</button>
+  <button role="tab" id="t-pa" aria-selected="false" data-p="p-pa">3 · Pankreatická šťáva</button>
+  <button role="tab" id="t-gl" aria-selected="false" data-p="p-gl">4 · Glykémie a cukrovka</button>
+</nav>
+
+<!-- 1 JÁTRA -->
+<section class="stage" id="p-ja" role="tabpanel" aria-labelledby="t-ja">
+  <div class="panel"><svg id="jaSvg" viewBox="0 0 560 500" role="img" aria-label="Játra a jejich cévy"></svg></div>
+  <div class="panel ctrl">
+    <div>
+      <h2>Detox oddělení našeho těla</h2>
+      <p>Do jater přitéká krev dvěma cestami: <b>jaterní tepnou</b> (kyslík) a <b>vrátnicovou žílou</b> (živiny ze střeva). Vyber, co do jater přiteče, a sleduj, co s tím játra udělají.</p>
+    </div>
+    <div class="steps" role="group" aria-label="Funkce">
+      <button class="btn" data-jf="jidlo">po jídle: glukóza</button>
+      <button class="btn" data-jf="hlad">hlad</button>
+      <button class="btn" data-jf="bilk">aminokyseliny</button>
+      <button class="btn" data-jf="nh3">amoniak</button>
+      <button class="btn" data-jf="alk">alkohol</button>
+      <button class="btn" data-jf="lek">lék / cizorodá látka</button>
+    </div>
+    <p class="status" id="jaStatus"></p>
+    <p id="jaText">Vyber jednu z možností.</p>
+    <p class="note">Játra (asi 1,5 kg) jsou kromě toho <b>nejdůležitějším zdrojem tepla</b> v klidu, tvoří <b>žluč</b> (až 1 l denně) a jejich <b>Kupfferovy buňky</b> pohlcují staré červené krvinky a cizorodé látky. Při velkém poškození (hepatitida, alkohol) nahradí hepatocyty vazivo – <b>cirhóza</b>.</p>
+  </div>
+</section>
+
+<!-- 2 ŽLUČ -->
+<section class="stage" id="p-zl" role="tabpanel" aria-labelledby="t-zl" hidden>
+  <div class="panel"><svg id="zlSvg" viewBox="0 0 560 500" role="img" aria-label="Cesta bilirubinu a žloutenka"></svg></div>
+  <div class="panel ctrl">
+    <div>
+      <h2>Proč někdo zežloutne</h2>
+      <p>Bilirubin vzniká z hemoglobinu starých červených krvinek. Z těla odchází jen <b>žlučí</b>. Sleduj jeho cestu a pak ji zablokuj.</p>
+    </div>
+    <div class="row" role="group" aria-label="Stav">
+      <button class="btn" data-zl="ok" aria-pressed="true">zdravá játra</button>
+      <button class="btn" data-zl="hep">poškozená játra (hepatitida)</button>
+      <button class="btn" data-zl="kam">kámen ve žlučovodu</button>
+    </div>
+    <div class="meter"><span>bilirubin v krvi</span><span class="bar"><i id="zlM"></i></span><b id="zlV"></b></div>
+    <p class="status" id="zlStatus"></p>
+    <p id="zlText"></p>
+    <p class="note">Žluč obsahuje <b>soli žlučových kyselin</b> (emulgují tuky) a <b>žlučová barviva</b> (bilirubin, biliverdin). Ve <b>žlučníku</b> (asi 50 ml) se zahušťuje. Hnědou barvu stolice způsobují žlučová barviva přeměněná střevními bakteriemi.</p>
+  </div>
+</section>
+
+<!-- 3 PANKREAS -->
+<section class="stage" id="p-pa" role="tabpanel" aria-labelledby="t-pa" hidden>
+  <div class="panel"><svg id="paSvg" viewBox="0 0 560 500" role="img" aria-label="Pankreatická šťáva"></svg></div>
+  <div class="panel ctrl">
+    <div>
+      <h2>Nejpestřejší trávicí šťáva</h2>
+      <p>Vyber živinu, která přišla do dvanáctníku. Slinivka pošle neaktivní <b>proenzym</b>, ve dvanáctníku se aktivuje a živinu rozštěpí.</p>
+    </div>
+    <div class="row" role="group" aria-label="Živina">
+      <button class="btn" data-pz="bil">bílkovina</button><button class="btn" data-pz="tuk">tuk</button><button class="btn" data-pz="skr">škrob</button>
+    </div>
+    <div class="row"><button class="btn" id="paBlock" aria-pressed="false">ucpaný vývod slinivky</button><button class="btn" id="paIs" aria-pressed="false">ukázat Langerhansovy ostrůvky</button></div>
+    <p class="status" id="paStatus"></p>
+    <p id="paText"></p>
+    <p class="note">Pankreatická šťáva: asi <b>2 l</b> denně, mírně <b>zásaditá</b> (HCO₃⁻). <b>Trypsin</b> štěpí bílkoviny na peptidy a aminokyseliny, <b>lipáza</b> tuky na glycerol a mastné kyseliny, <b>amyláza</b> škrob na maltózu. Tvoří ji <b>exokrinní</b> část (99 %). <b>Endokrinní</b> část – Langerhansovy ostrůvky (1 %) – vylučuje do krve inzulín a glukagon.</p>
+  </div>
+</section>
+
+<!-- 4 GLYKÉMIE -->
+<section class="stage" id="p-gl" role="tabpanel" aria-labelledby="t-gl" hidden>
+  <div class="panel"><svg id="glSvg" viewBox="0 0 560 500" role="img" aria-label="Graf glykémie"></svg></div>
+  <div class="panel ctrl">
+    <div class="row" role="group" aria-label="Člověk">
+      <button class="btn" data-gm="zdr" aria-pressed="true">zdravý člověk</button>
+      <button class="btn" data-gm="d1">cukrovka I. typu</button>
+      <button class="btn" data-gm="d2">cukrovka II. typu</button>
+    </div>
+    <div class="row">
+      <button class="btn primary" id="glMeal">🍝 jídlo</button><button class="btn" id="glSport">🏃 sport</button>
+      <button class="btn" id="glIns">💉 píchnout inzulín</button><button class="btn" id="glSweet">🧃 sladký nápoj</button>
+    </div>
+    <div class="meter"><span>inzulín (β-buňky)</span><span class="bar"><i id="glMi"></i></span><b id="glVi"></b></div>
+    <div class="meter"><span>glukagon (α-buňky)</span><span class="bar"><i id="glMg"></i></span><b id="glVg"></b></div>
+    <p class="status" id="glStatus"></p>
+    <p id="glText"></p>
+    <p class="note">Normální glykémie: nalačno <b>3,9–5,6 mmol/l</b>, po jídle méně než 10 mmol/l. <b>Inzulín</b> umožní vstup glukózy do buněk – glykémie klesá. <b>Glukagon</b> spustí rozklad jaterního glykogenu – glykémie stoupá. Čas běží zrychleně (1 s = 10 minut), průběh křivky je jen ilustrační.</p>
+  </div>
+</section>
+</div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const NS="http://www.w3.org/2000/svg";
+const el=(t,a={},p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const txt=(p,x,y,s,a={})=>{const t=el("text",{x,y,...a},p);t.textContent=s;return t};
+const press=(sel,b)=>$$(sel).forEach(x=>x.setAttribute("aria-pressed",x===b));
+const rnd=i=>{const x=Math.sin(i*12.9898+78.233)*43758.5453;return x-Math.floor(x)};
+const ease=t=>t<0?0:t>1?1:t*t*(3-2*t);
+const meter=(id,v,col)=>{const m=$("#"+id);m.style.width=Math.round(Math.max(0,Math.min(1,v))*100)+"%";if(col)m.style.background=col};
+const pathPt=(pts,q)=>{let L=0;const seg=[];for(let i=1;i<pts.length;i++){const d=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);seg.push(d);L+=d}let t=q*L;for(let i=0;i<seg.length;i++){if(t<=seg[i]){const f=t/seg[i];return [pts[i][0]+(pts[i+1][0]-pts[i][0])*f,pts[i][1]+(pts[i+1][1]-pts[i][1])*f]}t-=seg[i]}return pts[pts.length-1]};
+const pline=(pts)=>"M"+pts.map(p=>p.join(" ")).join(" L");
+let tab="p-ja";
+$$("nav button").forEach(b=>b.addEventListener("click",()=>{
+  $$("nav button").forEach(x=>{x.setAttribute("aria-selected",x===b);$("#"+x.dataset.p).hidden=x!==b});tab=b.dataset.p;}));
+
+/* ===== 1 JÁTRA ===== */
+const JF={
+ jidlo:{in:"glukóza",inC:"#e9a23b",from:"v",out:"glykogen",outC:"#a86b1c",to:"stay",st:"Glukóza → glykogen",tx:"Po jídle přivádí <b>vrátnicová žíla</b> krev bohatou na <b>glukózu</b> ze střeva. Hepatocyty ji ukládají jako zásobní <b>glykogen</b> (pomáhá jim inzulín)."},
+ hlad:{in:"glykogen",inC:"#a86b1c",from:"zas",out:"glukóza",outC:"#e9a23b",to:"krev",st:"Glykogen → glukóza",tx:"Při hladu nebo sportu glykémie klesá. Játra rozloží <b>glykogen</b> zpět na <b>glukózu</b> a pošlou ji jaterními žilami do těla (spouští to glukagon). Glukózu umějí vyrobit i z <b>kyseliny mléčné</b> ze svalů."},
+ bilk:{in:"aminokyseliny",inC:"#5aa86a",from:"v",out:"bílkoviny plazmy",outC:"#2e6e3c",to:"krev",st:"Aminokyseliny → bílkoviny krevní plazmy",tx:"Z aminokyselin játra tvoří <b>bílkoviny krevní plazmy</b>: albuminy, globuliny a srážecí faktory fibrinogen a protrombin."},
+ nh3:{in:"amoniak NH₃",inC:"#7a5bd6",from:"v",out:"močovina",outC:"#c9a227",to:"ledv",st:"Amoniak → močovina",tx:"Odbouráváním aminokyselin vzniká <b>jedovatý amoniak</b>. Játra ho v močovinovém cyklu mění na méně toxickou <b>močovinu</b>, kterou vyloučí <b>ledviny</b> močí."},
+ alk:{in:"etanol",inC:"#3b82f6",from:"v",out:"kys. octová",outC:"#2a9d8f",mid:"acetaldehyd",to:"krev",st:"Etanol → acetaldehyd → kyselina octová",tx:"Etanol se mění na <b>acetaldehyd</b> a ten na <b>kyselinu octovou</b>, která se zapojí do Krebsova cyklu. Hromadění <b>acetaldehydu</b> způsobuje bolest hlavy a nevolnost – <b>kocovinu</b>."},
+ lek:{in:"lék / toxin",inC:"#d64545",from:"v",out:"rozpustná látka",outC:"#e07b39",to:"ledv",st:"Biotransformace",tx:"Cizorodé látky, léky a toxiny játra <b>oxidují</b> – vytvoří na nich polární skupiny, takže jsou lépe <b>rozpustné ve vodě</b> a ledviny je vyloučí <b>močí</b>."},
+};
+let jf=null,jT=0;
+const PV=[[120,470],[120,330],[210,290]], HA=[[300,470],[300,360],[260,300]], HV=[[300,170],[300,110],[420,110]], IVC=[[420,470],[420,20]], KID=[[420,300],[500,330]];
+function drawJa(dt){
+  jT+=dt;const s=$("#jaSvg");s.innerHTML="";
+  // aorta a dolní dutá žíla
+  el("path",{d:pline([[470,20],[470,490]]),stroke:"#d64545","stroke-width":16,fill:"none"},s);txt(s,486,40,"aorta",{"font-size":11.5,fill:"#d64545","font-weight":700});
+  el("path",{d:pline(IVC),stroke:"#3b6fd8","stroke-width":18,fill:"none"},s);txt(s,410,350,"dolní dutá žíla",{"font-size":11.5,"text-anchor":"end",fill:"#3b6fd8","font-weight":700});
+  // střevo dole
+  el("path",{d:"M30 470 Q 60 440 90 470 T 150 470 T 210 470",stroke:"#e8889a","stroke-width":16,fill:"none","stroke-linecap":"round"},s);txt(s,30,500,"střevo",{"font-size":11.5,fill:css("--muted")});
+  // ledvina
+  el("ellipse",{cx:510,cy:345,rx:22,ry:34,fill:"#b5523b"},s);txt(s,510,395,"ledvina",{"font-size":11,"text-anchor":"middle",fill:css("--muted")});
+  // cévy
+  el("path",{d:pline(PV),stroke:"#7a4fb8","stroke-width":12,fill:"none","stroke-linejoin":"round"},s);
+  txt(s,130,400,"vrátnicová žíla",{"font-size":12,"font-weight":700,fill:"#7a4fb8"});txt(s,130,415,"(živiny ze střeva)",{"font-size":10.5,fill:css("--muted")});
+  el("path",{d:"M470 470 L 300 470 L 300 360 L 260 300",stroke:"#d64545","stroke-width":7,fill:"none","stroke-linejoin":"round"},s);
+  txt(s,310,400,"jaterní tepna",{"font-size":12,"font-weight":700,fill:"#d64545"});txt(s,310,415,"(kyslík)",{"font-size":10.5,fill:css("--muted")});
+  el("path",{d:pline(HV),stroke:"#3b6fd8","stroke-width":10,fill:"none"},s);txt(s,312,96,"jaterní žíly",{"font-size":12,"font-weight":700,fill:"#3b6fd8"});
+  el("path",{d:pline(KID),stroke:"#3b6fd8","stroke-width":6,fill:"none"},s);
+  // játra
+  el("path",{d:"M40 200 Q 60 120 200 110 Q 320 100 380 140 Q 400 170 360 200 Q 300 270 200 290 Q 90 300 50 260 Z",fill:"#8b3a2e",stroke:"#5e2219","stroke-width":3},s);
+  txt(s,140,180,"JÁTRA",{"font-size":18,"font-weight":800,fill:"#fff"});
+  // hepatocyt – reakční okénko
+  el("rect",{x:110,y:195,width:200,height:66,rx:12,fill:"#fff",opacity:.92},s);
+  txt(s,120,212,"hepatocyt",{"font-size":10.5,fill:css("--muted")});
+  if(jf){const f=JF[jf];const T=jT;
+    const chip=(x,y,t,col)=>{const w=t.length*6.6+16;el("rect",{x:x-w/2,y:y-11,width:w,height:22,rx:11,fill:col},s);txt(s,x,y+4,t,{"text-anchor":"middle","font-size":11.5,"font-weight":700,fill:"#fff"})};
+    // 1) vstup cestou
+    const q1=Math.min(1,T/2.2);
+    if(f.from==="v"){for(let i=0;i<3;i++){const qq=Math.max(0,Math.min(1,q1*1.4-i*.2));if(qq>0&&qq<1){const [x,y]=pathPt(PV,qq);chip(x,y,f.in,f.inC)}}}
+    // 2) přeměna
+    if(T>1.8){const k=ease((T-1.8)/1.4);
+      if(f.mid&&k<.99){chip(165,236,f.in,f.inC);txt(s,212,240,"→",{"font-size":16,"font-weight":800});chip(262,236,f.mid,"#9aa5b1");if(T>2.6)chip(262,236,f.mid,"#e05a4a")}
+      if(!f.mid||T>3.4){const kk=f.mid?ease((T-3.4)/1.2):k;chip(165,236,f.in,f.inC);txt(s,212,240,"→",{"font-size":16,"font-weight":800});if(kk>.3)chip(266,236,f.out,f.outC)}}
+    if(jf==="hlad"&&T<1.8)chip(165,236,"glykogen",f.inC);
+    // 3) výstup
+    if(T>(f.mid?4.6:3.4)&&f.to!=="stay"){const t0=f.mid?4.6:3.4;const q=Math.min(1,(T-t0)/2.6);
+      const P=f.to==="ledv"?[[300,170],[300,110],[420,110],[420,300],[500,330]]:[[300,170],[300,110],[420,110],[420,20]];
+      for(let i=0;i<3;i++){const qq=Math.max(0,Math.min(1,q*1.4-i*.2));if(qq>0&&qq<1){const [x,y]=pathPt(P,qq);chip(x,y,f.out,f.outC)}}
+      if(q>=1)txt(s,f.to==="ledv"?510:400,f.to==="ledv"?420:30,f.to==="ledv"?"→ moč":"do těla →",{"font-size":12.5,"font-weight":800,"text-anchor":f.to==="ledv"?"middle":"end",fill:css("--accent")})}
+    if(f.to==="stay"&&T>3.4){for(let i=0;i<Math.min(8,Math.floor((T-3.4)*2));i++)el("circle",{cx:60+i*14,cy:150+(i%2)*10,r:6,fill:"#a86b1c"},s);txt(s,60,138,"zásoba glykogenu",{"font-size":11,fill:"#fff","font-weight":700})}
+    $("#jaStatus").className="status ok";$("#jaStatus").textContent=f.st;$("#jaText").innerHTML=f.tx;
+  }
+  $$("[data-jf]").forEach(b=>b.classList.toggle("done",b.dataset.jf===jf));
+}
+$$("[data-jf]").forEach(b=>b.onclick=()=>{jf=b.dataset.jf;jT=0});
+
+/* ===== 2 ŽLUČ ===== */
+let zl="ok",zT=0,bil=.1;
+const ZP=[[60,60],[175,60],[275,60],[290,150],[280,250],[200,300],[200,360],[300,420],[450,420],[520,470]];
+function drawZl(dt){
+  zT+=dt;const s=$("#zlSvg");s.innerHTML="";
+  const block=zl!=="ok";const blockAt=zl==="hep"?.33:.62;
+  const tgt=block?1:.1;bil+=(tgt-bil)*Math.min(1,dt*.15);
+  // stanice
+  const st=(x,y,t,col,w=96)=>{el("rect",{x:x-w/2,y:y-18,width:w,height:36,rx:10,fill:col,opacity:.95},s);txt(s,x,y+4,t,{"text-anchor":"middle","font-size":11.5,"font-weight":700,fill:"#fff"})};
+  el("path",{d:pline(ZP),stroke:"#e9d9a0","stroke-width":10,fill:"none","stroke-linejoin":"round"},s);
+  st(60,60,"stará krvinka","#d64545",100);st(175,60,"Kupfferova buňka","#7a5bd6",116);st(275,60,"krev","#b02a3a",60);
+  el("path",{d:"M240 120 Q 300 100 340 150 Q 350 230 300 280 Q 240 300 200 270 Q 170 200 240 120 Z",fill:zl==="hep"?"#a7704d":"#8b3a2e"},s);txt(s,280,200,"játra",{"text-anchor":"middle","font-size":13,"font-weight":800,fill:"#fff"});
+  if(zl==="hep")txt(s,280,218,"(hepatitida)",{"text-anchor":"middle","font-size":10.5,fill:"#fff"});
+  el("ellipse",{cx:200,cy:330,rx:18,ry:26,fill:"#3a8f4a"},s);txt(s,170,334,"žlučník",{"font-size":11,"text-anchor":"end"});
+  el("path",{d:"M300 420 L 450 420",stroke:"#e07b39","stroke-width":22,"stroke-linecap":"round",fill:"none",opacity:.7},s);txt(s,375,452,"dvanáctník, střevo",{"text-anchor":"middle","font-size":11.5});
+  txt(s,520,494,"stolice",{"font-size":11,"text-anchor":"middle",fill:css("--muted")});
+  if(zl==="kam"){el("circle",{cx:250,cy:390,r:12,fill:"#9c7d3a",stroke:"#5a4520","stroke-width":2},s);txt(s,264,382,"kámen",{"font-size":11.5,"font-weight":700})}
+  // částice bilirubinu
+  for(let i=0;i<10;i++){let q=((zT*.12)+i/10)%1;if(block&&q>blockAt)q=blockAt-rnd(i)*.06;const [x,y]=pathPt(ZP,q);el("circle",{cx:x,cy:y,r:5,fill:"#f0a020",stroke:"#a8670b"},s)}
+  if(block)for(let i=0;i<Math.round(bil*14);i++)el("circle",{cx:250+rnd(i)*50,cy:86+rnd(i+3)*20,r:4,fill:"#f0a020"},s);
+  // postava
+  const sk=`rgb(${Math.round(240-10*bil)},${Math.round(200+20*bil)},${Math.round(170-110*bil)})`;
+  el("circle",{cx:480,cy:120,r:34,fill:sk,stroke:css("--ink"),"stroke-width":2,class:"face"},s);
+  [[468,112],[492,112]].forEach(([x,y])=>{el("ellipse",{cx:x,cy:y,rx:7,ry:5,fill:bil>.5?"#f3e27a":"#fff",stroke:css("--ink")},s);el("circle",{cx:x,cy:y,r:2.5,fill:css("--ink")},s)});
+  el("path",{d:zl==="kam"&&bil>.4?"M466 138 Q 480 130 494 138":"M466 134 Q 480 142 494 134",stroke:css("--ink"),"stroke-width":2,fill:"none"},s);
+  el("path",{d:"M450 158 L 510 158 L 520 250 L 440 250 Z",fill:sk,stroke:css("--ink"),"stroke-width":2,class:"face"},s);
+  if(zl==="kam"&&bil>.3)txt(s,480,275,"kolika!",{"text-anchor":"middle","font-size":14,"font-weight":800,fill:css("--bad")});
+  meter("zlM",bil,bil>.5?css("--bad"):css("--ok"));$("#zlV").textContent=bil>.5?"vysoký":"normální";
+  const S=$("#zlStatus"),T=$("#zlText");
+  if(zl==="ok"){S.className="status ok";S.textContent="Bilirubin odchází žlučí";T.innerHTML="Kupfferovy buňky v játrech pohltí staré červené krvinky, z hemoglobinu vznikne <b>bilirubin</b>. Hepatocyty ho vyloučí do <b>žluči</b> → žlučník → dvanáctník → stolice."}
+  else if(zl==="hep"){S.className=bil>.5?"status bad":"status warn";S.textContent=bil>.5?"Žloutenka":"Bilirubin se hromadí v krvi";T.innerHTML="Poškozené hepatocyty nestačí bilirubin z krve odvádět do žluči. Zůstává v krvi a <b>barví kůži a oční bělmo do žluta</b> – <b>žloutenka</b>."}
+  else{S.className=bil>.5?"status bad":"status warn";S.textContent=bil>.5?"Kolika a žloutenka":"Kámen ucpal žlučovod";T.innerHTML="<b>Žlučníkový kámen</b> ucpal žlučovod – bolestivé křeče hladké svaloviny (<b>kolika</b>). Žluč neodtéká: tuky se špatně tráví a bilirubin se vrací do krve – <b>žloutenka</b>. Žlučník se dnes nejčastěji odnímá laparoskopicky."}
+}
+$$("[data-zl]").forEach(b=>b.onclick=()=>{zl=b.dataset.zl;press("[data-zl]",b)});
+
+/* ===== 3 PANKREAS ===== */
+const PZ={bil:{n:"bílkovina",pro:"trypsinogen",en:"trypsin",prod:"aminokyseliny a peptidy",col:["#e9c46a","#f4a261","#e76f51","#90be6d"]},tuk:{n:"tuk",pro:"lipáza",en:"lipáza",prod:"glycerol a mastné kyseliny",col:["#f7e08a"]},skr:{n:"škrob",pro:"amyláza",en:"amyláza",prod:"maltóza",col:["#d9b26b"]}};
+let pz=null,pT=0,pBlock=false,pIs=false,pDmg=0;
+function drawPa(dt){
+  pT+=dt;const s=$("#paSvg");s.innerHTML="";
+  if(pBlock)pDmg=Math.min(1,pDmg+dt*.15);else pDmg=Math.max(0,pDmg-dt*.3);
+  // slinivka
+  const pc=pDmg>.3?`rgb(${230},${Math.round(190-90*pDmg)},${Math.round(110-60*pDmg)})`:"#f2c26b";
+  el("path",{d:"M150 110 Q 170 70 240 76 Q 400 64 520 60 Q 546 70 532 92 Q 500 112 400 118 Q 300 126 230 160 Q 170 180 150 150 Z",fill:pc,stroke:"#c99a3a","stroke-width":2},s);
+  txt(s,180,100,"hlava",{"font-size":11,fill:css("--muted")});txt(s,330,96,"tělo",{"font-size":11,fill:css("--muted")});txt(s,500,82,"ocas",{"font-size":11,fill:css("--muted")});
+  txt(s,330,30,"slinivka břišní",{"text-anchor":"middle","font-size":14,"font-weight":800});
+  // vývod
+  el("path",{d:"M520 80 Q 400 96 300 104 Q 220 112 200 170 L 200 230",stroke:"#d9a64a","stroke-width":6,fill:"none"},s);
+  if(pBlock){el("circle",{cx:200,cy:200,r:11,fill:"#9c7d3a",stroke:"#5a4520","stroke-width":2},s);txt(s,216,204,"ucpáno",{"font-size":11.5,"font-weight":700,fill:css("--bad")})}
+  // ostrůvky
+  if(pIs){for(let i=0;i<6;i++){const x=200+i*55,y=96+((i%2)*10);el("circle",{cx:x,cy:y,r:9,fill:"#fff",stroke:"#7a5bd6","stroke-width":2},s);el("circle",{cx:x-3,cy:y-2,r:2.5,fill:"#3b82f6"},s);el("circle",{cx:x+3,cy:y+2,r:2.5,fill:"#e8873a"},s)}
+    txt(s,330,150,"Langerhansovy ostrůvky → inzulín, glukagon do krve",{"text-anchor":"middle","font-size":11.5,"font-weight":700,fill:"#7a5bd6"})}
+  // dvanáctník
+  el("rect",{x:40,y:240,width:480,height:130,rx:50,fill:"#f6d2c4",stroke:"#e07b39","stroke-width":4},s);txt(s,50,390,"dvanáctník",{"font-size":12.5,"font-weight":700,fill:"#e07b39"});
+  el("circle",{cx:200,cy:240,r:7,fill:"#c0605a"},s);
+  const ph=pBlock?1:0;
+  if(pz){const z=PZ[pz];
+    // živina
+    const cut=pBlock?0:Math.max(0,Math.min(1,(pT-3)/3));
+    const cx=360,cy=305;
+    if(pz==="bil"){for(let k=0;k<10;k++){const sx=cx-90+k*20+(cut>(k%5)/5&&k%3===2?k*2:0),sy=cy+Math.sin(k)*8;if(k<9&&!(cut>((k%3)+1)/4&&k%3===2))el("line",{x1:sx,y1:sy,x2:sx+20,y2:cy+Math.sin(k+1)*8,stroke:"#7a5b2e","stroke-width":3},s);el("circle",{cx:sx,cy:sy,r:8,fill:z.col[k%4],stroke:"#7a5b2e"},s)}}
+    else if(pz==="tuk"){el("rect",{x:cx-14,y:cy-34,width:28,height:68,rx:8,fill:"#f7e08a",stroke:"#c9a227"},s);txt(s,cx,cy+4,"glycerol",{"text-anchor":"middle","font-size":9,transform:`rotate(-90 ${cx} ${cy})`});
+      [-24,0,24].forEach((dy,k)=>{const off=cut>(k+1)/3?40:0;el("path",{d:`M${cx+14+off} ${cy+dy} l 20 -6 l 20 6 l 20 -6 l 20 6`,stroke:"#c9a227","stroke-width":4,fill:"none"},s)})}
+    else{for(let k=0;k<10;k++){const sx=cx-100+k*22+(cut>(k%5)/5&&k%2===1?k*1.6:0);el("polygon",{points:[0,1,2,3,4,5].map(j=>{const a=j*Math.PI/3+Math.PI/6;return (sx+8*Math.cos(a)).toFixed(1)+","+(cy+8*Math.sin(a)).toFixed(1)}).join(" "),fill:"#fff",stroke:"#b07a2a","stroke-width":1.6},s);if(k<9&&!(cut>(k%5)/5&&k%2===1))el("line",{x1:sx+8,y1:cy,x2:sx+14,y2:cy,stroke:"#b07a2a","stroke-width":2.5},s)}}
+    txt(s,cx,cy-50,cut>.9?z.prod:z.n,{"text-anchor":"middle","font-size":12.5,"font-weight":800});
+    // enzym
+    const q=Math.min(1,pT/2.5);
+    const P=[[520,80],[400,96],[300,104],[220,112],[200,170],[200,240],[260,290]];
+    for(let i=0;i<3;i++){let qq=Math.max(0,Math.min(1,q*1.3-i*.12));if(pBlock)qq=Math.min(qq,.62-i*.04);const [x,y]=pathPt(P,qq);const act=!pBlock&&qq>.85;
+      if(act)el("path",{d:`M${x} ${y} L${x+11} ${y-8} A13 13 0 1 0 ${x+11} ${y+8} Z`,fill:"#3b82f6"},s);else el("circle",{cx:x,cy:y,r:10,fill:"#c9d6ea",stroke:"#3b82f6","stroke-dasharray":"3 2","stroke-width":1.5},s)}
+    txt(s,250,430,`${z.pro} ${pz==="bil"?"(proenzym)":""} → ${z.en}`,{"font-size":12.5,"font-weight":700,fill:"#2f5fb3"});
+  }
+  if(pBlock&&pDmg>.2)for(let i=0;i<5;i++){const x=240+i*55,y=100;el("path",{d:`M${x} ${y} L${x+9} ${y-7} A11 11 0 1 0 ${x+9} ${y+7} Z`,fill:"#3b82f6"},s)}
+  const S=$("#paStatus"),T=$("#paText");
+  if(pBlock){S.className="status bad";S.textContent=pDmg>.5?"Slinivka se natravuje":"Vývod je ucpaný";T.innerHTML="Kámen nebo nádor uzavřel vývod. Enzymy se aktivují <b>uvnitř slinivky</b> a začnou ji <b>samonatrávit</b> – člověk je akutně ohrožen na životě."}
+  else if(!pz){S.className="status";S.textContent="Vyber živinu";T.innerHTML="Tlačítkem „ukázat ostrůvky“ zobrazíš endokrinní část slinivky."}
+  else{const z=PZ[pz];S.className="status ok";S.textContent=pT>6?"Rozštěpeno: "+z.prod:"Enzym je na cestě";T.innerHTML=pz==="bil"?"Slinivka vylučuje <b>trypsinogen</b> – neaktivní proenzym. Teprve ve <b>dvanáctníku</b> se změní na aktivní <b>trypsin</b>, který štěpí bílkoviny. Kdyby byl aktivní už ve slinivce, natrávil by ji.":pz==="tuk"?"<b>Pankreatická lipáza</b> štěpí tuky (emulgované žlučí) na <b>glycerol a mastné kyseliny</b>.":"<b>Pankreatická amyláza</b> dokončí štěpení škrobu a dextrinů na <b>maltózu</b>. Maltózu pak rozštěpí maltáza ze střevní šťávy."}
+}
+$$("[data-pz]").forEach(b=>b.onclick=()=>{pz=b.dataset.pz;pT=0;press("[data-pz]",b)});
+$("#paBlock").onclick=()=>{pBlock=!pBlock;$("#paBlock").setAttribute("aria-pressed",pBlock);pT=0};
+$("#paIs").onclick=()=>{pIs=!pIs;$("#paIs").setAttribute("aria-pressed",pIs)};
+
+/* ===== 4 GLYKÉMIE ===== */
+let glAcc=0,gm="zdr",G=5,I=0,Iinj=0,pool=0,fast=0,sport=0,minute=0,hist=[],glu=0;
+function drawGl(dt){
+  glAcc+=dt*10;const steps=Math.floor(glAcc);glAcc-=steps; // 1 s = 10 min, krok 1 min
+  for(let k=0;k<steps;k++){
+    minute++;
+    const inMeal=pool*.025, inFast=fast*.12;pool-=inMeal;fast-=inFast;
+    const sens=gm==="d2"?.25:1;
+    if(gm!=="d1"){const tgtI=Math.max(0,(G-5))*1.2;I+=(tgtI-I)*.08}else I=0;
+    Iinj*=0.993;
+    const Ieff=(I+Iinj)*sens;
+    glu=gm==="zdr"||gm==="d2"?Math.max(0,(4.8-G))*.06:0;
+    const h=gm==="d1"?.04:gm==="d2"?.03:.02;
+    const up=(.004+.006*Ieff)*G+(sport>0?.018:0);
+    if(sport>0)sport--;
+    G+=inMeal+inFast+h+glu-up;
+    G=Math.max(1.5,Math.min(25,G));
+    if(minute%5===0){hist.push(G);if(hist.length>144)hist.shift()}
+  }
+  const s=$("#glSvg");s.innerHTML="";
+  const x0=50,x1=540,y0=30,y1=330,Gmax=20,Y=g=>y1-(g/Gmax)*(y1-y0);
+  el("rect",{x:x0,y:Y(5.6),width:x1-x0,height:Y(3.9)-Y(5.6),fill:"#7bbf5e",opacity:.25},s);
+  el("line",{x1:x0,y1:Y(10),x2:x1,y2:Y(10),stroke:css("--warn"),"stroke-dasharray":"6 4"},s);txt(s,x1,Y(10)-5,"10 – ledviny už propouštějí glukózu",{"font-size":10.5,"text-anchor":"end",fill:css("--warn")});
+  el("line",{x1:x0,y1:Y(3.9),x2:x1,y2:Y(3.9),stroke:css("--bad"),"stroke-dasharray":"3 3",opacity:.6},s);
+  txt(s,x1,Y(4.75)+4,"normální glykémie nalačno",{"font-size":10.5,"text-anchor":"end",fill:"#3d7a2a"});
+  for(let g=0;g<=20;g+=5){txt(s,x0-6,Y(g)+4,g,{"font-size":10.5,"text-anchor":"end",fill:css("--muted")});el("line",{x1:x0,y1:Y(g),x2:x1,y2:Y(g),stroke:css("--line"),opacity:.5},s)}
+  txt(s,x0-36,y0-12,"glykémie (mmol/l)",{"font-size":11,fill:css("--muted")});
+  txt(s,x1,y1+18,"posledních 12 hodin →",{"font-size":10.5,"text-anchor":"end",fill:css("--muted")});
+  el("line",{x1:x0,y1:y1,x2:x1,y2:y1,stroke:css("--ink")},s);el("line",{x1:x0,y1:y0,x2:x0,y2:y1,stroke:css("--ink")},s);
+  if(hist.length>1)el("path",{d:"M"+hist.map((g,i)=>`${(x0+i*(x1-x0)/143).toFixed(1)} ${Y(g).toFixed(1)}`).join(" L"),fill:"none",stroke:G<3.9?css("--bad"):G>10?css("--warn"):"#2f6fb3","stroke-width":3},s);
+  txt(s,x0+10,y0+8,"teď: "+G.toFixed(1).replace(".",",")+" mmol/l",{"font-size":15,"font-weight":800,fill:G<3.9?css("--bad"):G>10?css("--warn"):css("--ink")});
+  // buňka s receptory
+  const cy=425,Ieff=(I+Iinj)*(gm==="d2"?.25:1);
+  el("rect",{x:60,y:cy-45,width:200,height:90,rx:40,fill:"#f3dcd4",stroke:"#c0605a","stroke-width":2},s);txt(s,160,cy+4,"buňka (sval, tuk)",{"text-anchor":"middle","font-size":11.5,fill:css("--muted")});
+  for(let k=0;k<4;k++){const x=85+k*50;el("rect",{x:x-5,y:cy-55,width:10,height:16,rx:3,fill:gm==="d2"?"#9aa5b1":"#7a5bd6"},s);
+    if(Ieff>.3)el("rect",{x:x+8,y:cy-50,width:10,height:10,rx:2,fill:"#2a9d8f"},s)}
+  txt(s,60,cy-62,"receptory pro inzulín",{"font-size":10.5,fill:"#7a5bd6"});
+  const nIn=Math.min(10,Math.round(Ieff*4));for(let k=0;k<nIn;k++)el("circle",{cx:90+(k%5)*36,cy:cy-14+Math.floor(k/5)*22,r:5,fill:"#e9a23b"},s);
+  const nOut=Math.min(14,Math.round(G));for(let k=0;k<nOut;k++)el("circle",{cx:290+(k%7)*26,cy:cy-30+Math.floor(k/7)*26,r:5,fill:"#e9a23b"},s);
+  txt(s,370,cy+40,"glukóza v krvi",{"text-anchor":"middle","font-size":11,fill:css("--muted")});
+  if(G>10){txt(s,470,cy+12,"glukóza v moči!",{"font-size":12,"font-weight":800,"text-anchor":"middle",fill:css("--warn")})}
+  meter("glMi",Math.min(1,(I+Iinj)/4),"#3b82f6");$("#glVi").textContent=gm==="d1"&&Iinj<.05?"žádný":(I+Iinj)>.4?"hodně":"málo";
+  meter("glMg",Math.min(1,glu*8),"#e8873a");$("#glVg").textContent=glu>.02?"hodně":"málo";
+  const S=$("#glStatus"),T=$("#glText");
+  if(G<3.9){S.className="status bad";S.textContent="HYPOGLYKÉMIE!";T.innerHTML="Glukózy v krvi je málo: člověk se <b>potí, je slabý, má mžitky, kolabuje</b>. Nejčastěji po předávkování inzulínem nebo když diabetik po inzulínu nejí. <b>První pomoc: okamžitě cukr – sladký nápoj</b> (je-li při vědomí). V bezvědomí nic do úst, volat 155."}
+  else if(G>10){S.className="status warn";S.textContent="Hyperglykémie";T.innerHTML="Glukózy je v krvi moc, v buňkách málo. Ledviny ji nestačí zachytit – <b>glukóza v moči</b>, strhává vodu (<b>časté močení, žízeň</b>). Buňky hladovějí a spalují tuky → <b>ketony, aceton v dechu</b>."+(gm==="d1"?" Pomůže <b>inzulín</b>.":gm==="d2"?" Buňky na inzulín <b>nereagují</b> (inzulínová rezistence) – pomáhá pohyb, úprava stravy a léky.":"")}
+  else if(G>5.6){S.className="status ok";S.textContent="Po jídle";T.innerHTML=gm==="zdr"?"Glykémie stoupla. <b>β-buňky</b> vylučují <b>inzulín</b>, ten se naváže na receptory a na buňce se objeví <b>glukózové přenašeče</b> (zelené) – glukóza jde do buněk a glykémie klesá.":"Glykémie je zvýšená."}
+  else{S.className="status ok";S.textContent="Normoglykémie";T.innerHTML=gm==="zdr"?"Glykémie je v normě. Když klesá (hlad, sport), <b>α-buňky</b> vylučují <b>glukagon</b> a játra rozkládají glykogen na glukózu.":gm==="d1"?"U cukrovky I. typu β-buňky <b>netvoří inzulín</b> (zničil je vlastní imunitní systém). Zkus jídlo – a pak inzulín.":"U cukrovky II. typu inzulín je, ale buňky na něj reagují slabě. Zkus jídlo."}
+}
+$$("[data-gm]").forEach(b=>b.onclick=()=>{gm=b.dataset.gm;press("[data-gm]",b);G=gm==="d1"?9:gm==="d2"?7:5;I=0;Iinj=0;pool=0;fast=0;hist=[]});
+$("#glMeal").onclick=()=>{pool+=9};
+$("#glSport").onclick=()=>{sport=60};
+$("#glIns").onclick=()=>{Iinj+=3};
+$("#glSweet").onclick=()=>{fast+=4};
+
+/* ===== SMYČKA ===== */
+let last=0;
+function loop(now){now=now??performance.now();const dt=Math.min(.05,(now-(last||now))/1000);last=now;
+  if(tab==="p-ja")drawJa(dt);if(tab==="p-zl")drawZl(dt);if(tab==="p-pa")drawPa(dt);if(tab==="p-gl")drawGl(dt);
+  requestAnimationFrame(loop)}
+drawJa(0);drawZl(0);drawPa(0);drawGl(0);requestAnimationFrame(loop);
+</script>
+</body>
+</html>
