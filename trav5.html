@@ -161,7 +161,7 @@ ul.off li{margin-bottom:4px}
     </div>
     <div id="stB" hidden>
       <p>Stolice se hromadí v rozšířené části konečníku – <b>ampule</b>. Sleduj oba svěrače.</p>
-      <div class="row"><button class="btn primary" id="svWC">🚽 jdu na WC</button><button class="btn" id="svBaby" aria-pressed="false">batole (ještě neovládá vnější svěrač)</button></div>
+      <div class="row"><button class="btn primary" id="svWC">🚽 jdu na WC</button><button class="btn" id="svBaby" aria-pressed="false">👶 batole (ještě neovládá vnější svěrač)</button></div>
     </div>
     <p class="status" id="stStatus"></p>
     <p id="stText"></p>
@@ -324,9 +324,8 @@ function drawSt(dt){
     else{S.className="status bad";S.textContent="Typ "+t+" – "+c;T.innerHTML="Trávenina prošla <b>příliš rychle</b> a nestihla se odvodnit. Průjem je často <b>obranný reflex</b> střev proti infekci nebo toxinům. Tělo ztrácí vodu – je důležité <b>pít</b>."}
     $("#stNote").innerHTML="Stolice obsahuje asi <b>75 % vody</b>; ze zbylých 25 % tvoří až polovinu živé a mrtvé mikroorganismy, dále odloučené buňky sliznice a nestravitelné zbytky. Projímadla (laxativa): hořečnaté soli, nestravitelné sacharidy vázající vodu, oleje.";
   } else {
-    if(wc>0){amp=Math.max(0,amp-dt*.35);if(amp<=0)wc=0}else amp=Math.min(1,amp+dt*.07);
-    const innerOpen=amp>.7, outerOpen=wc>0||(baby&&innerOpen);
-    if(baby&&innerOpen&&!wc){amp=Math.max(0,amp-dt*.3)}
+    if(wc>0){amp=Math.max(0,amp-dt*.3);if(amp<=0)wc=0}else{amp=Math.min(1,amp+dt*.07);if(baby&&amp>=.7)wc=2}
+    const innerOpen=amp>=.7||wc>0, outerOpen=wc>0;
     // konečník řez
     const cx=280;
     el("path",{d:`M${cx-80} 40 L ${cx-80} 200 Q ${cx-120} 300 ${cx-40} 360 L ${cx-30} 440 L ${cx+30} 440 L ${cx+40} 360 Q ${cx+120} 300 ${cx+80} 200 L ${cx+80} 40`,fill:"#f3c6bb",stroke:"#c0605a","stroke-width":3},s);
@@ -334,7 +333,8 @@ function drawSt(dt){
     txt(s,cx+130,280,"ampula",{"font-size":12.5,"font-weight":700});el("line",{x1:cx+126,y1:276,x2:cx+80,y2:280,stroke:css("--ink")},s);
     // stolice
     const h=amp*220;if(h>2)el("path",{d:`M${cx-60} ${360-h} Q ${cx} ${350-h} ${cx+60} ${360-h} L ${cx+40} 360 L ${cx-40} 360 Z`,fill:"#7a4a22"},s);
-    if(outerOpen&&amp>0)el("rect",{x:cx-12,y:360,width:24,height:110,fill:"#7a4a22"},s);
+    if(outerOpen&&amp>0)el("rect",{x:cx-12,y:360,width:24,height:wc===2?100:110,fill:"#7a4a22"},s);
+    if(baby){el("path",{d:`M${cx-110} 450 Q ${cx} 520 ${cx+110} 450 L ${cx+110} 470 Q ${cx} 530 ${cx-110} 470 Z`,fill:"#e3f0fb",stroke:"#7aa7d8","stroke-width":2},s);txt(s,cx+120,470,"plena",{"font-size":12,"font-weight":700,fill:"#3b6fa8"})}
     // svěrače
     const ring=(y,open,col,lab,side)=>{const g=open?14:2;el("rect",{x:cx-50,y,width:50-g,height:16,rx:6,fill:col},s);el("rect",{x:cx+g,y,width:50-g,height:16,rx:6,fill:col},s);
       txt(s,side>0?cx+70:cx-70,y+12,lab,{"font-size":12,"text-anchor":side>0?"start":"end","font-weight":700,fill:col})};
@@ -343,7 +343,8 @@ function drawSt(dt){
     // tlak
     if(amp>.6&&!outerOpen)txt(s,cx,120,"„Musím na WC!“",{"text-anchor":"middle","font-size":16,"font-weight":800,fill:css("--accent")});
     const S=$("#stStatus"),T=$("#stText");
-    if(wc>0){S.className="status ok";S.textContent="Vyprazdňování (defekace)";T.innerHTML="Otevřeli jsme vůlí i <b>vnější svěrač</b>. Obsah konečníku posouvá masivní peristaltická vlna a tlak břišního lisu. <b>Defekační reflex</b> řídí parasympatické nervy z křížové míchy."}
+    if(wc===2){S.className="status warn";S.textContent="Batole – plena";T.innerHTML="Ampula je plná, vnitřní svěrač povolil – a malé dítě ještě <b>neumí udržet vnější svěrač</b> vůlí. Stolice odchází do pleny. Ovládat vnější svěrač se naučíme v prvních letech života."}
+    else if(wc>0){S.className="status ok";S.textContent="Vyprazdňování (defekace)";T.innerHTML="Otevřeli jsme vůlí i <b>vnější svěrač</b>. Obsah konečníku posouvá masivní peristaltická vlna a tlak břišního lisu. <b>Defekační reflex</b> řídí parasympatické nervy z křížové míchy."}
     else if(baby&&innerOpen){S.className="status warn";S.textContent="Batole – plena";T.innerHTML="Malé dítě ještě <b>neumí ovládat vnější svěrač</b> vůlí – naučí se to v prvních letech života. Proto nosí plenu."}
     else if(innerOpen){S.className="status warn";S.textContent="Vnitřní svěrač povolil";T.innerHTML="Ampula je plná – <b>vnitřní svěrač</b> (hladká svalovina) ochabl sám, bez naší vůle. Stolici teď drží jen <b>vnější svěrač</b>, který ovládáme vůlí – cítíme nutkání jít na WC."}
     else{S.className="status";S.textContent="Ampula se plní";T.innerHTML="Zformovaná stolice se hromadí v <b>ampule</b>. Oba svěrače jsou stažené."}
@@ -352,7 +353,7 @@ function drawSt(dt){
 }
 $$("[data-sv]").forEach(b=>b.onclick=()=>{sv=b.dataset.sv;press("[data-sv]",b);$("#stA").hidden=sv!=="bri";$("#stB").hidden=sv!=="sv"});
 $("#stInf").onclick=()=>{inf=1};$("#stLax").onclick=()=>{lax=1};$("#stRes").onclick=()=>{inf=0;lax=0;$("#sp").value=50;$("#fi").value=60;$("#dr").value=60};
-$("#svWC").onclick=()=>{if(amp>.2)wc=1};$("#svBaby").onclick=()=>{baby=!baby;$("#svBaby").setAttribute("aria-pressed",baby)};
+$("#svWC").onclick=()=>{if(amp>.2&&!wc)wc=1};$("#svBaby").onclick=()=>{baby=!baby;$("#svBaby").setAttribute("aria-pressed",baby);if(baby&&amp>=.7&&!wc)wc=2};
 
 /* ===== 4 APENDIX ===== */
 let av="ap",ap={st:0,inf:0,t:0},ko={st:0,q:0,test:0},apT=0;
