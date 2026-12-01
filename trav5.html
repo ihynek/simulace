@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tlusté střevo</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: laboratorní pult jako u předchozích animací – záložky, vlevo pokus, vpravo ovládání a vysvětlení */
+:root{
+  --bg:#f3f5f7; --panel:#ffffff; --ink:#18202a; --muted:#5b6673; --line:#d9dfe5;
+  --art:#d1263b; --vein:#2f6fd6; --skin:#f1d3c0; --skin2:#d9a98c; --muc:#f0a7a7; --muc2:#d77b7b; --cart:#dfe6ee; --cart2:#9fb0c2;
+  --lung:#f3b0ae; --lung2:#d9827f; --air:#d8ecfb; --mucus:#cfe3a6; --hi:#f2b705; --upper:#3b82f6; --lower:#e8873a;
+  --accent:#b3122b; --enamel:#fbfaf3; --dentin:#ecd9a6; --pulp:#e06a6a; --bone:#e9dcc6; --gum:#f2a3a8; --plaque:#e8cf5a; --caries:#5a3a1c; --tI:#3b82f6; --tC:#e8873a; --tP:#2a9d8f; --tM:#8b5cf6; --food:#e8c98f; --starch:#b07a2a; --ok:#1e8a3c; --bad:#c0392b; --warn:#c97a00; --navic:#4b3fd0; --navicbg:#eef0ff;
+  --f-display:"Familjen Grotesk","Helvetica Neue",Arial,sans-serif;
+  --f-body:"IBM Plex Sans","Segoe UI",Arial,sans-serif;
+  --f-mono:"IBM Plex Mono",Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#12161b; --panel:#1b2128; --ink:#e8ecf0; --muted:#9aa5b1; --line:#2c343d;
+  --art:#ff5a6a; --vein:#6aa2ff; --skin:#6b5446; --skin2:#8a6b58; --muc:#8a4a4a; --muc2:#a85f5f; --cart:#3a4655; --cart2:#6d8199;
+  --lung:#8a4c4b; --lung2:#a8605d; --air:#1e3346; --mucus:#5d7a2e; --hi:#ffd23f; --upper:#6aa2ff; --lower:#f0a030;
+  --accent:#e0405a; --enamel:#e8e6dc; --dentin:#b59c63; --pulp:#c24b4b; --bone:#5d5244; --gum:#a8606a; --plaque:#b59a2a; --caries:#2a1a0c; --tI:#6aa2ff; --tC:#f0a030; --tP:#4cc0b0; --tM:#a99cff; --food:#8a7244; --starch:#e0b060; --ok:#4cc46d; --bad:#ff6b5a; --warn:#f0a030; --navic:#a99cff; --navicbg:#25233d; color-scheme:dark}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.5;margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 40px}
+.wrap{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 20px}
+h1{font-family:var(--f-display);font-size:clamp(1.7rem,3.4vw,2.4rem);margin:0;letter-spacing:-.01em;text-wrap:balance}
+h1 span{color:var(--art)}
+.sub{color:var(--muted);margin:0;font-size:.95rem}
+nav{display:flex;flex-wrap:wrap;gap:6px;border-bottom:2px solid var(--line)}
+nav button{font:600 1rem var(--f-body);background:none;border:0;color:var(--muted);padding:10px 14px;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px}
+nav button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--vein);outline-offset:2px}
+.stage{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:760px){.stage{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px;min-width:0}
+.panel h2{font-family:var(--f-display);font-size:1.3rem;margin:0 0 6px}
+.panel p{margin:0 0 10px}
+.ctrl{display:flex;flex-direction:column;gap:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{font:600 .95rem var(--f-body);padding:9px 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:var(--panel)}
+.status{font-family:var(--f-display);font-size:1.15rem;margin:0}
+.status.ok{color:var(--ok)} .status.bad{color:var(--bad)} .status.warn{color:var(--warn)}
+.note{font-size:.9rem;color:var(--muted);border-top:1px solid var(--line);padding-top:10px;margin:0}
+.navic{font-size:.9rem;background:var(--navicbg);border-left:4px solid var(--navic);padding:8px 12px;border-radius:6px;margin:0}
+.navic b.tag{color:var(--navic);font-size:.75rem;letter-spacing:.04em;display:block;margin-bottom:2px}
+svg{display:block;width:100%;height:auto}
+svg text{font-family:var(--f-body);fill:var(--ink)}
+label.sl{display:flex;flex-direction:column;gap:4px;font-weight:500}
+label.sl output{font-family:var(--f-mono);color:var(--accent);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.read{font-family:var(--f-mono);font-size:1.1rem;font-variant-numeric:tabular-nums;margin:0}
+.part{cursor:pointer;transition:opacity .2s}
+svg.dim .part:not(.sel){opacity:.3}
+.part.sel{filter:drop-shadow(0 0 5px var(--hi)) drop-shadow(0 0 2px var(--hi))}
+.score{font-family:var(--f-mono);font-size:1rem;color:var(--muted)}
+table.air{border-collapse:collapse;width:100%;font-size:.92rem}
+table.air td,table.air th{border:1px solid var(--line);padding:4px 8px;text-align:left}
+table.air th{background:var(--bg)}
+table.air td.on{background:var(--accent);color:#fff;font-weight:700}
+.chk{display:flex;flex-wrap:wrap;gap:6px}
+.big{font-family:var(--f-display);font-size:2rem;font-weight:700;margin:0;font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+.meter{display:grid;grid-template-columns:110px 1fr 54px;gap:8px;align-items:center;font-size:.92rem}
+.meter .bar{height:12px;border-radius:6px;background:var(--line);overflow:hidden}
+.meter .bar i{display:block;height:100%;background:var(--vein);border-radius:6px}
+.meter b{font-family:var(--f-mono);font-weight:500;text-align:right}
+.chk .btn{padding:7px 12px}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:.88rem}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{width:14px;height:14px;border-radius:3px;display:inline-block}
+ul.off{margin:0;padding-left:20px;font-size:.95rem}
+ul.off li{margin-bottom:4px}
+.meter{display:grid;grid-template-columns:120px 1fr 64px;gap:8px;align-items:center;font-size:.92rem}
+.meter .bar{height:12px;border-radius:6px;background:var(--line);overflow:hidden}
+.meter .bar i{display:block;height:100%;border-radius:6px;background:var(--vein)}
+.meter b{font-family:var(--f-mono);font-weight:500;text-align:right}
+.steps{display:flex;flex-wrap:wrap;gap:6px}
+.steps .btn{font-weight:700}
+.steps .btn.done{background:var(--ok);color:#fff;border-color:var(--ok)}
+.tok{display:inline-block}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Tlusté <span>střevo</span></h1>
+  <p class="sub">Interaktivní pokusy k 5. hodině · Trávicí soustava</p>
+</header>
+
+<nav role="tablist" aria-label="Pokusy">
+  <button role="tab" id="t-ce" aria-selected="true" data-p="p-ce">1 · Cesta střevem</button>
+  <button role="tab" id="t-mi" aria-selected="false" data-p="p-mi">2 · Mikrobiom</button>
+  <button role="tab" id="t-st" aria-selected="false" data-p="p-st">3 · Stolice a svěrače</button>
+  <button role="tab" id="t-ap" aria-selected="false" data-p="p-ap">4 · Apendix a koloskopie</button>
+</nav>
+
+<!-- 1 CESTA -->
+<section class="stage" id="p-ce" role="tabpanel" aria-labelledby="t-ce">
+  <div class="panel"><svg id="ceSvg" viewBox="-100 0 740 520" role="img" aria-label="Tlusté střevo"></svg></div>
+  <div class="panel ctrl">
+    <div>
+      <h2>Nahoru, doleva, dolů a ven</h2>
+      <p>Tlusté střevo měří asi <b>1,5 m</b> a vede po obvodu břišní dutiny. Klikni na části, nebo pusť tráveninu na cestu.</p>
+    </div>
+    <div class="row" role="group" aria-label="Režim">
+      <button class="btn" data-cm="view" aria-pressed="true">prohlížet</button>
+      <button class="btn" data-cm="find">najdi část</button>
+      <button class="btn primary" id="ceGo">▶ cesta tráveniny</button>
+    </div>
+    <div class="meter"><span>voda v trávenině</span><span class="bar"><i id="ceM"></i></span><b id="ceV"></b></div>
+    <p class="status" id="ceStatus"></p>
+    <p id="ceInfo">Klikni na část střeva.</p>
+    <p class="note">Tlusté střevo vstřebává živiny mnohem hůř než tenké – jeho buňky mají méně a kratší mikroklky. Vstřebává hlavně <b>vodu</b> a zahušťuje tráveninu do <b>stolice</b>. Hladký průchod zajišťuje <b>hlen</b> pohárkových buněk.</p>
+  </div>
+</section>
+
+<!-- 2 MIKROBIOM -->
+<section class="stage" id="p-mi" role="tabpanel" aria-labelledby="t-mi" hidden>
+  <div class="panel"><svg id="miSvg" viewBox="0 0 560 500" role="img" aria-label="Střevní mikrobiom"></svg></div>
+  <div class="panel ctrl">
+    <div>
+      <h2>Miliardy přátelských bakterií</h2>
+      <p>Bakterie v tlustém střevě žijí v prostředí <b>bez kyslíku</b>. Nakrm je a sleduj, co dělají.</p>
+    </div>
+    <div class="row">
+      <button class="btn" id="miFib">🥦 jídlo s vlákninou</button>
+      <button class="btn" id="miBean">🫘 fazole</button>
+      <button class="btn" id="miMilk">🥛 mléko bez laktázy</button>
+      <button class="btn" id="miAb" aria-pressed="false">💊 antibiotika</button>
+    </div>
+    <div class="meter"><span>bakterie</span><span class="bar"><i id="miM1"></i></span><b id="miV1"></b></div>
+    <div class="meter"><span>vitamíny K a B12</span><span class="bar"><i id="miM2"></i></span><b id="miV2"></b></div>
+    <div class="meter"><span>plyny</span><span class="bar"><i id="miM3"></i></span><b id="miV3"></b></div>
+    <p class="status" id="miStatus"></p>
+    <p id="miText"></p>
+    <p class="note">Bakterie částečně tráví <b>vlákninu</b> (nestravitelné polysacharidy včetně celulózy) – uvolněnou glukózu tělo ještě využije. Tvoří <b>vitamíny K a B12</b>. Vytvářejí i <b>střevní plyny</b> (až 7 l denně, většina se vstřebá do krve) – hlavně z luštěnin a u lidí bez laktázy z mléka. Nejznámější střevní bakterie je <i>Escherichia coli</i>.</p>
+  </div>
+</section>
+
+<!-- 3 STOLICE -->
+<section class="stage" id="p-st" role="tabpanel" aria-labelledby="t-st" hidden>
+  <div class="panel"><svg id="stSvg" viewBox="0 0 560 520" role="img" aria-label="Bristolská škála a svěrače"></svg></div>
+  <div class="panel ctrl">
+    <div class="row" role="group" aria-label="Část">
+      <button class="btn" data-sv="bri" aria-pressed="true">A · Průjem, nebo zácpa?</button>
+      <button class="btn" data-sv="sv">B · Svěrače</button>
+    </div>
+    <div id="stA">
+      <label class="sl">Rychlost průchodu střevem <output id="spO"></output><input type="range" id="sp" min="0" max="100" value="50"></label>
+      <label class="sl">Vláknina ve stravě <output id="fiO"></output><input type="range" id="fi" min="0" max="100" value="60"></label>
+      <label class="sl">Pitný režim <output id="drO"></output><input type="range" id="dr" min="0" max="100" value="60"></label>
+      <div class="row"><button class="btn" id="stInf">🦠 střevní infekce</button><button class="btn" id="stLax">💊 projímadlo</button><button class="btn" id="stRes">obnovit</button></div>
+    </div>
+    <div id="stB" hidden>
+      <p>Stolice se hromadí v rozšířené části konečníku – <b>ampule</b>. Sleduj oba svěrače.</p>
+      <div class="row"><button class="btn primary" id="svWC">🚽 jdu na WC</button><button class="btn" id="svBaby" aria-pressed="false">batole (ještě neovládá vnější svěrač)</button></div>
+    </div>
+    <p class="status" id="stStatus"></p>
+    <p id="stText"></p>
+    <p class="note" id="stNote"></p>
+  </div>
+</section>
+
+<!-- 4 APENDIX -->
+<section class="stage" id="p-ap" role="tabpanel" aria-labelledby="t-ap" hidden>
+  <div class="panel"><svg id="apSvg" viewBox="0 0 560 500" role="img" aria-label="Apendix a koloskopie"></svg></div>
+  <div class="panel ctrl">
+    <div class="row" role="group" aria-label="Část">
+      <button class="btn" data-av="ap" aria-pressed="true">A · Apendix zlobí</button>
+      <button class="btn" data-av="ko">B · Koloskopie</button>
+    </div>
+    <div id="apA">
+      <div class="row"><button class="btn" id="apBlock">pecka ucpe apendix</button><button class="btn" id="apWait">čekat, ono to přejde</button><button class="btn primary" id="apDoc">k lékaři – apendektomie</button><button class="btn" id="apRes">znovu</button></div>
+      <div class="meter"><span>zánět</span><span class="bar"><i id="apM"></i></span><b id="apV"></b></div>
+    </div>
+    <div id="apB" hidden>
+      <div class="row"><button class="btn" id="koTest">test okultního krvácení</button><button class="btn primary" id="koGo">▶ koloskopie</button><button class="btn" id="koCut">odstranit polyp</button><button class="btn" id="koRes">znovu</button></div>
+    </div>
+    <p class="status" id="apStatus"></p>
+    <p id="apText"></p>
+    <p class="note" id="apNote"></p>
+  </div>
+</section>
+</div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const NS="http://www.w3.org/2000/svg";
+const el=(t,a={},p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const txt=(p,x,y,s,a={})=>{const t=el("text",{x,y,...a},p);t.textContent=s;return t};
+const press=(sel,b)=>$$(sel).forEach(x=>x.setAttribute("aria-pressed",x===b));
+const rnd=i=>{const x=Math.sin(i*12.9898+78.233)*43758.5453;return x-Math.floor(x)};
+const ease=t=>t<0?0:t>1?1:t*t*(3-2*t);
+const meter=(id,v,col)=>{const m=$("#"+id);m.style.width=Math.round(Math.max(0,Math.min(1,v))*100)+"%";if(col)m.style.background=col};
+const pathPt=(pts,q)=>{let L=0;const seg=[];for(let i=1;i<pts.length;i++){const d=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);seg.push(d);L+=d}let t=Math.max(0,Math.min(1,q))*L;for(let i=0;i<seg.length;i++){if(t<=seg[i]){const f=t/seg[i];return [pts[i][0]+(pts[i+1][0]-pts[i][0])*f,pts[i][1]+(pts[i+1][1]-pts[i][1])*f]}t-=seg[i]}return pts[pts.length-1]};
+const pline=p=>"M"+p.map(q=>q.join(" ")).join(" L");
+const mix=(a,b,t)=>"rgb("+a.map((v,i)=>Math.round(v+(b[i]-v)*t)).join(",")+")";
+let tab="p-ce";
+$$("nav button").forEach(b=>b.addEventListener("click",()=>{
+  $$("nav button").forEach(x=>{x.setAttribute("aria-selected",x===b);$("#"+x.dataset.p).hidden=x!==b});tab=b.dataset.p;}));
+
+/* ===== 1 CESTA ===== */
+const SEG={ile:{p:[[300,330],[200,350],[150,380]],n:"Kyčelník (konec tenkého střeva)",t:"Přivádí tekutou tráveninu do tlustého střeva."},
+ sle:{p:[[150,380],[150,440]],n:"Slepé střevo (caecum)",t:"Slepá kapsa v pravé kyčelní jámě, ústí do ní kyčelník."},
+ apx:{p:[[145,440],[130,470],[118,490]],n:"Červovitý přívěsek (apendix)",t:"Navazuje na slepé střevo, obsahuje hodně lymfatické tkáně. Často se mu nepřesně říká „slepé střevo“."},
+ vze:{p:[[150,400],[140,170]],n:"Vzestupný tračník",t:"Stoupá vzhůru po pravé straně břišní dutiny."},
+ pri:{p:[[140,170],[420,160]],n:"Příčný tračník",t:"Vede stropem břišní dutiny doleva."},
+ ses:{p:[[420,160],[430,380]],n:"Sestupný tračník",t:"Sestupuje po levém boku dolů."},
+ eso:{p:[[430,380],[410,430],[340,420],[300,450]],n:"Esovitý tračník",t:"Prohnutý do tvaru písmene S, navazuje na konečník."},
+ kon:{p:[[300,450],[290,505]],n:"Konečník a řitní otvor",t:"Stolice se hromadí v rozšířené části – ampule – a odchází řitním kanálem a řitním otvorem."}};
+const ROUTE=[[150,440],[150,400],[140,170],[420,160],[430,380],[410,430],[340,420],[300,450],[290,505]];
+let ceMode="view",ceSel=null,ceTarget=null,ceRun=-1,ceQ=0;
+function drawCe(dt){
+  if(ceRun>=0){ceQ+=dt*.09;if(ceQ>=1){ceQ=1;ceRun=-1}}
+  const s=$("#ceSvg");s.innerHTML="";
+  el("rect",{x:60,y:110,width:440,height:410,rx:40,fill:css("--panel"),stroke:css("--line"),"stroke-width":2},s);
+  txt(s,280,100,"pohled zepředu – pravá strana člověka je vlevo",{"text-anchor":"middle","font-size":11,fill:css("--muted")});
+  // tenké střevo uvnitř (bledě)
+  for(let i=0;i<5;i++)el("path",{d:`M${190} ${210+i*30} Q 300 ${195+i*30} 390 ${210+i*30}`,stroke:"#e8889a","stroke-width":10,fill:"none",opacity:.3},s);
+  const cols={ile:"#e8889a",sle:"#a0704a",apx:"#8a5530",vze:"#b9925f",pri:"#b9925f",ses:"#b9925f",eso:"#a87e4f",kon:"#8a5530"};
+  Object.entries(SEG).forEach(([k,v])=>{const w=k==="apx"?9:k==="ile"?12:k==="kon"?16:26;
+    el("path",{d:pline(v.p),stroke:cols[k],"stroke-width":w,fill:"none","stroke-linecap":"round","stroke-linejoin":"round",class:"part"+(ceSel===k?" sel":""),"data-k":k},s)});
+  if(ceMode==="view"){const L=[["ile",230,342,520,330,"kyčelník"],["sle",150,430,40,430,"slepé střevo"],["apx",125,480,40,480,"apendix"],["vze",146,280,40,280,"vzestupný tračník"],["pri",280,165,280,140,"příčný tračník"],["ses",425,270,520,270,"sestupný tračník"],["eso",370,425,520,420,"esovitý tračník"],["kon",292,495,520,500,"konečník"]];
+    L.forEach(([k,x,y,lx,ly,t])=>{const left=lx<x,mid=lx===x;el("line",{x1:x,y1:y,x2:mid?lx:lx+(left?4:-4),y2:mid?ly+4:ly,stroke:css("--ink"),"stroke-width":1},s);
+      txt(s,lx,mid?ly-2:ly+4,t,{"font-size":12.5,"text-anchor":mid?"middle":left?"end":"start","font-weight":ceSel===k?700:500,fill:ceSel===k?css("--accent"):css("--ink"),"data-k":k,style:"cursor:pointer"})});}
+  // trávenina
+  const water=ceRun>=0||ceQ>0?1-ceQ*.75:1;
+  if(ceRun>=0||ceQ>=1){const [x,y]=pathPt(ROUTE,ceQ);const col=mix([224,200,120],[110,70,30],ceQ);el("ellipse",{cx:x,cy:y,rx:14-ceQ*3,ry:10,fill:col,stroke:"#5a3a1c","stroke-width":1.5},s);
+    for(let i=0;i<3;i++)if(ceRun>=0)el("path",{d:`M${x-6+i*6} ${y+12} q 3 6 0 10 q -3 -4 0 -10z`,fill:"#5aa0d8",opacity:.8,transform:`translate(${(i-1)*8} ${(ceQ*120)%12})`},s)}
+  meter("ceM",water,water<.4?css("--warn"):"#5aa0d8");$("#ceV").textContent=Math.round(water*100)+" %";
+  const S=$("#ceStatus");
+  if(ceRun>=0){S.className="status ok";S.textContent="Trávenina putuje a houstne";$("#ceInfo").innerHTML="Cestou střevo z tráveniny <b>vstřebává vodu</b> – trávenina tmavne a houstne. Na konci je z ní <b>stolice</b> (stále asi 75 % vody)."}
+  else if(ceQ>=1&&ceMode==="view"){S.className="status ok";S.textContent="Stolice v konečníku"}
+}
+function ceNext(){const ks=Object.keys(SEG).filter(k=>k!==ceTarget);ceTarget=ks[Math.floor(Math.random()*ks.length)];ceSel=null;const S=$("#ceStatus");S.className="status";S.textContent="Najdi: "+SEG[ceTarget].n.split(" (")[0];$("#ceInfo").textContent="Popisky jsou skryté – klikni na část střeva."}
+$("#ceSvg").addEventListener("pointerdown",e=>{const k=e.target.dataset&&e.target.dataset.k;if(!k)return;
+  if(ceMode==="find"){const S=$("#ceStatus");if(k===ceTarget){S.className="status ok";S.textContent="Správně! "+SEG[k].n;ceSel=k;setTimeout(ceNext,1300)}else{S.className="status bad";S.textContent="To je "+SEG[k].n.toLowerCase()+". Hledej: "+SEG[ceTarget].n.split(" (")[0].toLowerCase()}return}
+  ceSel=k;$("#ceInfo").innerHTML=`<b>${SEG[k].n}</b> – ${SEG[k].t}`});
+$$("[data-cm]").forEach(b=>b.onclick=()=>{ceMode=b.dataset.cm;press("[data-cm]",b);if(ceMode==="find")ceNext();else{ceTarget=null;$("#ceStatus").textContent="";$("#ceInfo").textContent="Klikni na část střeva."}});
+$("#ceGo").onclick=()=>{ceMode="view";press("[data-cm]",$$("[data-cm]")[0]);ceRun=0;ceQ=0;ceSel=null};
+
+/* ===== 2 MIKROBIOM ===== */
+let mi={bac:.7,fib:.2,vit:.6,gas:.1,ab:false,last:null},miT=0,bact=[],fibers=[],bubbles=[];
+for(let i=0;i<40;i++)bact.push({x:40+rnd(i)*480,y:60+rnd(i+9)*300,a:rnd(i+3)*6.28,t:i%3});
+function drawMi(dt){
+  miT+=dt;const s=$("#miSvg");s.innerHTML="";
+  if(mi.ab){mi.bac=Math.max(.08,mi.bac-dt*.08)}else{mi.bac=Math.min(1,mi.bac+dt*.02*(.3+mi.fib))}
+  if(mi.fib>0&&mi.bac>.2){mi.fib=Math.max(0,mi.fib-dt*.03*mi.bac);mi.vit=Math.min(1,mi.vit+dt*.04*mi.bac)}else mi.vit=Math.max(0,mi.vit-dt*.01);
+  mi.gas=Math.max(0,mi.gas-dt*.05);
+  // stěna
+  el("rect",{x:0,y:0,width:560,height:40,fill:"#e8b59f"},s);el("rect",{x:0,y:400,width:560,height:100,fill:"#e8b59f"},s);
+  txt(s,280,26,"stěna tlustého střeva",{"text-anchor":"middle","font-size":12,fill:"#7a3a2a","font-weight":700});
+  el("rect",{x:0,y:40,width:560,height:360,fill:"#f5ead6"},s);
+  // vláknina
+  for(let i=0;i<Math.round(mi.fib*14);i++){const x=40+rnd(i+40)*460,y=80+rnd(i+50)*280;el("path",{d:`M${x} ${y} q 15 -10 30 0 t 30 0 t 30 0`,stroke:"#5a9e3a","stroke-width":4,fill:"none"},s)}
+  // bakterie
+  const nb=Math.round(mi.bac*40);
+  bact.slice(0,nb).forEach((b,i)=>{const x=b.x+Math.sin(miT*.8+b.a)*8,y=b.y+Math.cos(miT*.6+b.a)*6;
+    if(b.t===0)el("rect",{x:x-11,y:y-4.5,width:22,height:9,rx:4.5,fill:"#6d2c91",transform:`rotate(${b.a*30} ${x} ${y})`},s);
+    else if(b.t===1)el("circle",{cx:x,cy:y,r:5,fill:"#2a9d8f"},s);
+    else el("rect",{x:x-7,y:y-4,width:14,height:8,rx:4,fill:"#3b6fd8",transform:`rotate(${b.a*40} ${x} ${y})`},s)});
+  if(mi.ab&&nb<15)for(let i=0;i<3;i++){const x=100+i*150+Math.sin(miT+i)*10,y=200;el("circle",{cx:x,cy:y,r:9,fill:"#c0392b"},s);txt(s,x,y+22,"škodlivé",{"text-anchor":"middle","font-size":10,fill:"#c0392b"})}
+  // vitamíny – putují do stěny
+  for(let i=0;i<Math.round(mi.vit*6);i++){const q=(miT*.3+i/6)%1;const x=60+i*85,y=380+q*50;txt(s,x,y,i%2?"B12":"K",{"font-size":13,"font-weight":800,fill:"#c06a00"})}
+  // plyny
+  if(mi.gas>.05&&Math.random()<mi.gas*.6)bubbles.push({x:40+Math.random()*480,y:390,r:4+Math.random()*10});
+  bubbles=bubbles.filter(b=>b.y>40);bubbles.forEach(b=>{b.y-=dt*60;el("circle",{cx:b.x,cy:b.y,r:b.r,fill:"#fff",stroke:"#9aa5b1","stroke-width":1.5,opacity:.85},s)});
+  // legenda
+  const lg=el("g",{},s);txt(lg,20,470,"bakterie:",{"font-size":11.5,"font-weight":700});el("rect",{x:90,y:461,width:18,height:8,rx:4,fill:"#6d2c91"},lg);el("circle",{cx:122,cy:465,r:5,fill:"#2a9d8f"},lg);el("rect",{x:134,y:461,width:14,height:8,rx:4,fill:"#3b6fd8"},lg);
+  el("path",{d:"M190 466 q 8 -6 16 0 t 16 0",stroke:"#5a9e3a","stroke-width":3,fill:"none"},lg);txt(lg,228,470,"vláknina",{"font-size":11.5});
+  txt(lg,300,470,"K, B12",{"font-size":11.5,"font-weight":800,fill:"#c06a00"});txt(lg,350,470,"vitamíny",{"font-size":11.5});
+  el("circle",{cx:430,cy:466,r:6,fill:"#fff",stroke:"#9aa5b1"},lg);txt(lg,442,470,"plyny",{"font-size":11.5});
+  meter("miM1",mi.bac,mi.bac<.3?css("--bad"):css("--ok"));$("#miV1").textContent=mi.bac<.3?"málo":"hodně";
+  meter("miM2",mi.vit,"#e8a03a");$("#miV2").textContent=Math.round(mi.vit*100)+" %";
+  meter("miM3",mi.gas,mi.gas>.5?css("--warn"):"#9aa5b1");$("#miV3").textContent=mi.gas>.5?"hodně":mi.gas>.15?"trochu":"málo";
+  const S=$("#miStatus"),T=$("#miText");
+  if(mi.ab&&mi.bac<.3){S.className="status bad";S.textContent="Antibiotika zničila mikrobiom";T.innerHTML="Antibiotika nezabíjejí jen původce nemoci, ale i <b>prospěšné střevní bakterie</b>. Vlákninu nemá kdo trávit, ubývá <b>vitamínů K a B12</b>, často se objeví <b>průjem</b> a mohou se přemnožit škodlivé mikroby."}
+  else if(mi.last==="bean"&&mi.gas>.2){S.className="status warn";S.textContent="Po hrachu a fazolích létám";T.innerHTML="Luštěniny obsahují sacharidy, které naše enzymy neštěpí. V tlustém střevě je rozkládají bakterie – vznikají <b>plyny</b> (metan, vodík, CO₂ …)."}
+  else if(mi.last==="milk"&&mi.gas>.2){S.className="status warn";S.textContent="Laktóza pro bakterie";T.innerHTML="Kdo nemá dost <b>laktázy</b>, nestrávená laktóza dorazí až do tlustého střeva a bakterie z ní tvoří plyny (a laktóza váže vodu – průjem)."}
+  else if(mi.last==="fib"){S.className="status ok";S.textContent="Bakterie hodují";T.innerHTML="Bakterie částečně tráví <b>vlákninu</b> – množí se a tvoří <b>vitamíny K a B12</b>, které tělo vstřebá."}
+  else{S.className="status";S.textContent="Zdravý mikrobiom";T.innerHTML="V 1 ml střevního obsahu žijí miliardy bakterií. Vyzkoušej tlačítka."}
+}
+$("#miFib").onclick=()=>{mi.fib=Math.min(1,mi.fib+.6);mi.last="fib"};
+$("#miBean").onclick=()=>{mi.gas=Math.min(1,mi.gas+.8);mi.fib=Math.min(1,mi.fib+.3);mi.last="bean"};
+$("#miMilk").onclick=()=>{mi.gas=Math.min(1,mi.gas+.6);mi.last="milk"};
+$("#miAb").onclick=()=>{mi.ab=!mi.ab;$("#miAb").setAttribute("aria-pressed",mi.ab);mi.last="ab"};
+
+/* ===== 3 STOLICE ===== */
+const BR=[["malé, tvrdé, hrudkovité","zácpa"],["klobása s hrudkami","zácpa"],["klobása s popraskaným povrchem","ideál"],["klobása jemná, hladká","ideál"],["měkké kousky s ostrými hranami","sklon k průjmu"],["kašovité kousky s roztřepenými okraji","průjem"],["zcela tekutá","průjem"]];
+let sv="bri",inf=0,lax=0,amp=0,wc=0,baby=false,stT=0;
+function bristol(){const sp=+$("#sp").value/100+inf*.6+lax*.35,fi=+$("#fi").value/100,dr=+$("#dr").value/100;
+  let v=1+sp*4.2+fi*1.6+dr*.9-.9;return Math.max(1,Math.min(7,Math.round(v)))}
+function stoolShape(s,x,y,t,sc=1,col="#7a4a22"){const g=el("g",{transform:`translate(${x} ${y}) scale(${sc})`},s);
+  if(t===1)[[-18,0],[-6,-4],[6,2],[18,-2]].forEach(([dx,dy])=>el("circle",{cx:dx,cy:dy,r:6,fill:col},g));
+  else if(t===2){el("rect",{x:-28,y:-8,width:56,height:16,rx:8,fill:col},g);for(let i=0;i<6;i++)el("circle",{cx:-24+i*10,cy:-7+(i%2)*14,r:5,fill:col},g)}
+  else if(t===3){el("rect",{x:-30,y:-8,width:60,height:16,rx:8,fill:col},g);for(let i=0;i<5;i++)el("line",{x1:-20+i*10,y1:-8,x2:-18+i*10,y2:-2,stroke:"#4a2a10","stroke-width":1.5},g)}
+  else if(t===4)el("path",{d:"M-34 0 Q -20 -10 0 -6 Q 20 -2 34 -6 Q 38 4 30 6 Q 0 10 -30 8 Z",fill:col},g);
+  else if(t===5)[[-20,0],[0,-3],[20,1]].forEach(([dx,dy])=>el("ellipse",{cx:dx,cy:dy,rx:9,ry:6,fill:col},g));
+  else if(t===6)for(let i=0;i<5;i++)el("path",{d:`M${-24+i*12} 0 q 4 -8 8 0 q -2 6 -8 0z`,fill:col,opacity:.85,transform:"scale(1.4)"},g);
+  else el("ellipse",{cx:0,cy:2,rx:32,ry:7,fill:mix([122,74,34],[180,140,80],.4),opacity:.8},g)}
+function drawSt(dt){
+  stT+=dt;inf=Math.max(0,inf-dt*.05);lax=Math.max(0,lax-dt*.06);
+  const s=$("#stSvg");s.innerHTML="";
+  if(sv==="bri"){
+    $("#spO").textContent=+$("#sp").value<35?"pomalá":+$("#sp").value>65?"rychlá":"normální";$("#fiO").textContent=+$("#fi").value<35?"málo":"dost";$("#drO").textContent=+$("#dr").value<35?"málo pije":"dost";
+    const t=bristol();
+    txt(s,280,24,"Bristolská škála stolice",{"text-anchor":"middle","font-size":15,"font-weight":800});
+    BR.forEach(([d,c],i)=>{const y=60+i*62,on=i+1===t;const bg=c==="ideál"?"#dff1d6":c==="zácpa"?"#fde7c8":"#f9d6d0";
+      el("rect",{x:20,y:y-24,width:520,height:52,rx:10,fill:on?bg:css("--panel"),stroke:on?css("--accent"):css("--line"),"stroke-width":on?3:1},s);
+      txt(s,40,y+5,"Typ "+(i+1),{"font-size":13,"font-weight":800});stoolShape(s,150,y,i+1,1);txt(s,200,y+5,d,{"font-size":12.5});
+      txt(s,520,y+5,c,{"font-size":12,"text-anchor":"end","font-weight":700,fill:c==="ideál"?"#2e7d32":c==="zácpa"?"#b36b00":"#c0392b"})});
+    const S=$("#stStatus"),T=$("#stText"),c=BR[t-1][1];
+    if(c==="ideál"){S.className="status ok";S.textContent="Typ "+t+" – ideál";T.innerHTML="Ideální stav je mezi <b>typem 3 a 4</b>. Trávenina prošla tlustým střevem tak akorát rychle a voda se vstřebala v pravé míře."}
+    else if(c==="zácpa"){S.className="status warn";S.textContent="Typ "+t+" – zácpa";T.innerHTML="<b>Zpomalený průchod</b> – střevo z tráveniny vstřebá příliš mnoho vody, stolice je tvrdá a odchází nesnadno. Pomůže <b>vláknina</b> (švestky, meruňky), <b>pití</b>, pohyb, případně <b>projímadla</b>."}
+    else{S.className="status bad";S.textContent="Typ "+t+" – "+c;T.innerHTML="Trávenina prošla <b>příliš rychle</b> a nestihla se odvodnit. Průjem je často <b>obranný reflex</b> střev proti infekci nebo toxinům. Tělo ztrácí vodu – je důležité <b>pít</b>."}
+    $("#stNote").innerHTML="Stolice obsahuje asi <b>75 % vody</b>; ze zbylých 25 % tvoří až polovinu živé a mrtvé mikroorganismy, dále odloučené buňky sliznice a nestravitelné zbytky. Projímadla (laxativa): hořečnaté soli, nestravitelné sacharidy vázající vodu, oleje.";
+  } else {
+    if(wc>0){amp=Math.max(0,amp-dt*.35);if(amp<=0)wc=0}else amp=Math.min(1,amp+dt*.07);
+    const innerOpen=amp>.7, outerOpen=wc>0||(baby&&innerOpen);
+    if(baby&&innerOpen&&!wc){amp=Math.max(0,amp-dt*.3)}
+    // konečník řez
+    const cx=280;
+    el("path",{d:`M${cx-80} 40 L ${cx-80} 200 Q ${cx-120} 300 ${cx-40} 360 L ${cx-30} 440 L ${cx+30} 440 L ${cx+40} 360 Q ${cx+120} 300 ${cx+80} 200 L ${cx+80} 40`,fill:"#f3c6bb",stroke:"#c0605a","stroke-width":3},s);
+    txt(s,cx,30,"konečník",{"text-anchor":"middle","font-size":13,"font-weight":700});
+    txt(s,cx+130,280,"ampula",{"font-size":12.5,"font-weight":700});el("line",{x1:cx+126,y1:276,x2:cx+80,y2:280,stroke:css("--ink")},s);
+    // stolice
+    const h=amp*220;if(h>2)el("path",{d:`M${cx-60} ${360-h} Q ${cx} ${350-h} ${cx+60} ${360-h} L ${cx+40} 360 L ${cx-40} 360 Z`,fill:"#7a4a22"},s);
+    if(outerOpen&&amp>0)el("rect",{x:cx-12,y:360,width:24,height:110,fill:"#7a4a22"},s);
+    // svěrače
+    const ring=(y,open,col,lab,side)=>{const g=open?14:2;el("rect",{x:cx-50,y,width:50-g,height:16,rx:6,fill:col},s);el("rect",{x:cx+g,y,width:50-g,height:16,rx:6,fill:col},s);
+      txt(s,side>0?cx+70:cx-70,y+12,lab,{"font-size":12,"text-anchor":side>0?"start":"end","font-weight":700,fill:col})};
+    ring(372,innerOpen,"#e8889a","vnitřní svěrač (hladký)",1);ring(420,outerOpen,"#c0392b","vnější svěrač (příčně pruhovaný)",-1);
+    txt(s,cx+70,402,innerOpen?"ochabl sám":"stažený",{"font-size":11,fill:css("--muted")});txt(s,cx-70,452,outerOpen?"otevřený":"stažený vůlí",{"font-size":11,"text-anchor":"end",fill:css("--muted")});
+    // tlak
+    if(amp>.6&&!outerOpen)txt(s,cx,120,"„Musím na WC!“",{"text-anchor":"middle","font-size":16,"font-weight":800,fill:css("--accent")});
+    const S=$("#stStatus"),T=$("#stText");
+    if(wc>0){S.className="status ok";S.textContent="Vyprazdňování (defekace)";T.innerHTML="Otevřeli jsme vůlí i <b>vnější svěrač</b>. Obsah konečníku posouvá masivní peristaltická vlna a tlak břišního lisu. <b>Defekační reflex</b> řídí parasympatické nervy z křížové míchy."}
+    else if(baby&&innerOpen){S.className="status warn";S.textContent="Batole – plena";T.innerHTML="Malé dítě ještě <b>neumí ovládat vnější svěrač</b> vůlí – naučí se to v prvních letech života. Proto nosí plenu."}
+    else if(innerOpen){S.className="status warn";S.textContent="Vnitřní svěrač povolil";T.innerHTML="Ampula je plná – <b>vnitřní svěrač</b> (hladká svalovina) ochabl sám, bez naší vůle. Stolici teď drží jen <b>vnější svěrač</b>, který ovládáme vůlí – cítíme nutkání jít na WC."}
+    else{S.className="status";S.textContent="Ampula se plní";T.innerHTML="Zformovaná stolice se hromadí v <b>ampule</b>. Oba svěrače jsou stažené."}
+    $("#stNote").innerHTML="Normální frekvence vyprazdňování je od <b>3× denně až po 1× za 3 dny</b>.";
+  }
+}
+$$("[data-sv]").forEach(b=>b.onclick=()=>{sv=b.dataset.sv;press("[data-sv]",b);$("#stA").hidden=sv!=="bri";$("#stB").hidden=sv!=="sv"});
+$("#stInf").onclick=()=>{inf=1};$("#stLax").onclick=()=>{lax=1};$("#stRes").onclick=()=>{inf=0;lax=0;$("#sp").value=50;$("#fi").value=60;$("#dr").value=60};
+$("#svWC").onclick=()=>{if(amp>.2)wc=1};$("#svBaby").onclick=()=>{baby=!baby;$("#svBaby").setAttribute("aria-pressed",baby)};
+
+/* ===== 4 APENDIX ===== */
+let av="ap",ap={st:0,inf:0,t:0},ko={st:0,q:0,test:0},apT=0;
+const KR=[[60,470],[60,170],[480,160],[490,440],[300,470]];
+function drawAp(dt){
+  apT+=dt;const s=$("#apSvg");s.innerHTML="";
+  if(av==="ap"){
+    if(ap.st===1)ap.inf=Math.min(.7,ap.inf+dt*.12);if(ap.st===2){ap.inf=Math.min(1,ap.inf+dt*.15);ap.t+=dt}if(ap.st===3)ap.t+=dt;
+    // slepé střevo + apendix velký
+    el("path",{d:"M120 40 L 120 260 Q 120 340 220 340 Q 320 340 320 260 L 320 40",fill:"#d9b48a",stroke:"#8a5530","stroke-width":3},s);
+    txt(s,220,80,"slepé střevo",{"text-anchor":"middle","font-size":14,"font-weight":800});
+    el("path",{d:"M60 60 Q 100 60 120 90",stroke:"#e8889a","stroke-width":30,fill:"none"},s);txt(s,40,40,"kyčelník",{"font-size":12});
+    if(ap.st<3){const col=mix([217,180,138],[220,60,50],ap.inf);const sw=1+ap.inf*.22;
+      el("path",{d:`M200 336 Q 192 380 178 410 Q 164 436 180 444 Q 196 440 206 412 Q 220 380 230 338`,fill:col,stroke:ap.inf>.5?"#8a1c1c":"#8a5530","stroke-width":3,transform:`translate(${200*(1-sw)} ${336*(1-sw)}) scale(${sw})`},s);
+      txt(s,250,420,"apendix",{"font-size":13,"font-weight":700});
+      if(ap.st>=1)el("ellipse",{cx:214,cy:352,rx:12,ry:9,fill:"#5a3a1c"},s);
+      if(ap.st>=1)txt(s,250,366,"pecka",{"font-size":11.5})}
+    if(ap.st===2&&ap.inf>=1){for(let i=0;i<12;i++){const a=i/12*6.28,r=60+((apT*40)%120);el("circle",{cx:180+Math.cos(a)*r,cy:460+Math.sin(a)*r*.5,r:5,fill:"#6d2c91",opacity:.7},s)}
+      txt(s,380,470,"zánět břišní dutiny!",{"font-size":15,"font-weight":800,fill:css("--bad")})}
+    if(ap.st===3){txt(s,200,440,"apendix odstraněn",{"text-anchor":"middle","font-size":13,"font-weight":700,fill:css("--ok")});
+      // laparoskop
+      [[420,180],[470,300],[400,380]].forEach(([x,y],i)=>{el("line",{x1:x,y1:y,x2:x+60,y2:y-40,stroke:"#555","stroke-width":5},s);el("circle",{cx:x,cy:y,r:5,fill:"#c0392b"},s)});
+      txt(s,450,120,"laparoskopie",{"font-size":12.5,"font-weight":700})}
+    meter("apM",ap.inf,ap.inf>.6?css("--bad"):css("--warn"));$("#apV").textContent=Math.round(ap.inf*100)+" %";
+    const S=$("#apStatus"),T=$("#apText");
+    if(ap.st===0){S.className="status ok";S.textContent="Zdravý apendix";T.innerHTML="Apendix navazuje na slepé střevo. Zkus, co se stane, když se ucpe."}
+    else if(ap.st===1){S.className="status warn";S.textContent="Zánět apendixu (apendicitida)";T.innerHTML="Vstup do apendixu uzavřela pecka (může to být i část stolice nebo slupka). V apendixu se rozvíjí <b>zánět</b> – bolest břicha. Co uděláš?"}
+    else if(ap.st===2&&ap.inf<1){S.className="status bad";S.textContent="Zánět se zhoršuje";T.innerHTML="Zanícený apendix otéká…"}
+    else if(ap.st===2){S.className="status bad";S.textContent="Apendix praskl";T.innerHTML="Obsah s bakteriemi se dostal do břišní dutiny – rozvíjí se <b>zánět břišní dutiny</b>, který hrozí <b>smrtí</b>. Proto se s bolestí břicha nečeká!"}
+    else{S.className="status ok";S.textContent="Apendektomie";T.innerHTML="Kromě antibiotik lékař apendix chirurgicky odstraní – <b>apendektomie</b>. Dnes se dělá <b>laparoskopicky</b> přes drobné vstupy do břišní dutiny (všechny se soustředí k pupku, aby nebyly vidět jizvy)."}
+    $("#apNote").innerHTML="<b>Ulcerózní kolitida</b> je zánět postihující jen tlusté střevo (průjmy, hubnutí).";
+  } else {
+    if(ko.st===1){ko.q=Math.min(1,ko.q+dt*.08)}
+    el("path",{d:pline(KR),stroke:"#d9b48a","stroke-width":50,fill:"none","stroke-linejoin":"round","stroke-linecap":"round"},s);
+    el("path",{d:pline(KR),stroke:"#f3d9c4","stroke-width":38,fill:"none","stroke-linejoin":"round","stroke-linecap":"round"},s);
+    txt(s,280,120,"tlusté střevo",{"text-anchor":"middle","font-size":13,"font-weight":700});
+    // polyp
+    const pq=.62;const [px,py]=pathPt(KR,pq);
+    if(ko.st<3){el("circle",{cx:px,cy:py-8,r:11,fill:"#c0392b",stroke:"#7a1c1c","stroke-width":2},s);if(ko.test||ko.q>pq-.05)txt(s,px-24,py-20,"polyp / nádor",{"text-anchor":"end","font-size":12,"font-weight":700,fill:"#c0392b"})}
+    if(ko.test){for(let i=0;i<4;i++){const q=pq+.03+((apT*.05+i*.03)%.3);if(q<1){const [x,y]=pathPt(KR,q);el("circle",{cx:x,cy:y,r:3,fill:"#c0392b",opacity:.8},s)}}}
+    // koloskop
+    if(ko.st>=1){const q=1-ko.q;const sub=[];for(let i=0;i<=30;i++){const qq=1-ko.q*(i/30);sub.push(pathPt(KR,qq))}
+      el("path",{d:pline([[300,500],...sub]),stroke:"#222","stroke-width":8,fill:"none","stroke-linejoin":"round"},s);
+      const [hx,hy]=sub[sub.length-1];el("circle",{cx:hx,cy:hy,r:9,fill:"#fff",stroke:"#222","stroke-width":2},s);el("circle",{cx:hx,cy:hy,r:16,fill:"#fffbe0",opacity:.5},s)}
+    if(ko.st===1&&ko.q>1-pq+.02)ko.st=2;
+    const S=$("#apStatus"),T=$("#apText");
+    if(ko.st===0&&!ko.test){S.className="status";S.textContent="Prevence";T.innerHTML="Ve střevě roste polyp, který se může změnit v nádor. Zatím žádné potíže."}
+    else if(ko.st===0){S.className="status warn";S.textContent="Test: krev ve stolici";T.innerHTML="<b>Test okultního (skrytého) krvácení</b> odhalil krev ve stolici, kterou okem nevidíme. Od 50 let ho hradí pojišťovny. Další krok: koloskopie."}
+    else if(ko.st===1){S.className="status";S.textContent="Koloskopie";T.innerHTML="Kamera s LED světlem na tenké ohebné trubici projíždí nafouknutým tlustým střevem. Před vyšetřením se střevo vyprázdní projímadly."}
+    else if(ko.st===2){S.className="status warn";S.textContent="Nález";T.innerHTML="Lékař našel polyp. Mikrochirurgickými nástroji ho může přímo při koloskopii <b>odstranit</b> nebo odebrat vzorek."}
+    else{S.className="status ok";S.textContent="Polyp odstraněn";T.innerHTML="Nádor zachycený včas lze odstranit. Proto je důležitá <b>prevence</b>: test okultního krvácení a pravidelná koloskopie."}
+    $("#apNote").innerHTML="<b>Kolorektální karcinom</b> (rakovina tlustého střeva a konečníku) je jeden z nejčastějších zhoubných nádorů v ČR. Riziko zvyšuje nevhodná strava – hlavně <b>uzeniny</b> („s klobáskou na raka“).";
+  }
+}
+$$("[data-av]").forEach(b=>b.onclick=()=>{av=b.dataset.av;press("[data-av]",b);$("#apA").hidden=av!=="ap";$("#apB").hidden=av!=="ko"});
+$("#apBlock").onclick=()=>{if(ap.st===0)ap.st=1};$("#apWait").onclick=()=>{if(ap.st===1)ap.st=2};$("#apDoc").onclick=()=>{if(ap.st===1||(ap.st===2&&ap.inf<1)){ap.st=3;ap.inf=0}};$("#apRes").onclick=()=>{ap={st:0,inf:0,t:0}};
+$("#koTest").onclick=()=>{ko.test=1};$("#koGo").onclick=()=>{if(ko.st===0){ko.st=1;ko.q=0}};$("#koCut").onclick=()=>{if(ko.st===2)ko.st=3};$("#koRes").onclick=()=>{ko={st:0,q:0,test:0}};
+
+/* ===== SMYČKA ===== */
+let last=0;
+function loop(now){now=now??performance.now();const dt=Math.min(.05,(now-(last||now))/1000);last=now;
+  if(tab==="p-ce")drawCe(dt);if(tab==="p-mi")drawMi(dt);if(tab==="p-st")drawSt(dt);if(tab==="p-ap")drawAp(dt);
+  requestAnimationFrame(loop)}
+drawCe(0);drawMi(0);drawSt(0);drawAp(0);requestAnimationFrame(loop);
+</script>
+</body>
+</html>
