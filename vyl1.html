@@ -204,7 +204,7 @@ const AN={
  hmy:["hmyz (členovci)","Malpighiho trubice","Tenké slepé trubice plavou v krvomíze a nasávají z ní odpad. Ústí do střeva na rozhraní středního a zadního střeva – odpad odchází spolu s trusem. Voda se v zadním střevě vstřebá zpět.","kyselina močová (šetří vodu)"],
  rak:["rak (korýši)","zelené (tykadlové) žlázy","Pár žláz v hlavové části, vývod ústí na bázi tykadel. Filtrují krvomízu podobně jako ledviny.","amoniak (hlavně žábrami)"],
  ryb:["ryba (obratlovci)","prvoledviny (mezonefros)","Ledviny tvořené nefrony filtrují krev. Sladkovodní ryby vylučují hodně řídké moči – do těla jim osmózou proniká voda.","amoniak (hlavně žábrami)"],
- pta:["pták (obratlovci)","zaledviny (metanefros)","Ledviny ptáků vylučují málo rozpustnou kyselinu močovou – skoro bez vody. Bílá část ptačího trusu je právě kyselina močová.","kyselina močová"],
+ pta:["pták (obratlovci)","zaledviny (metanefros)","Ledviny ptáků vylučují málo rozpustnou kyselinu močovou – skoro bez vody. Močovody ústí do kloaky – společného vyústění trávicí, vylučovací a rozmnožovací soustavy. Ptáci nemají močový měchýř; bílá část trusu je právě kyselina močová.","kyselina močová"],
  clo:["člověk (savci)","zaledviny (metanefros)","Dvě ledviny, každá s více než milionem nefronů. Moč odtéká močovody do močového měchýře a močovou trubicí ven.","močovina"],
 };
 const OU={pl:["plíce – dýchací soustava","oxid uhličitý (CO₂), který vzniká při buněčném dýchání","var(--vein)"],
@@ -268,12 +268,21 @@ function drawAnimal(s){const t=T, ink=css("--ink"), hi=css("--hi"), mut=css("--m
        pta:"M120 300 C120 230 200 200 280 210 C320 160 380 150 420 170 L470 175 L425 195 C430 260 380 330 280 340 C200 345 120 340 120 300Z",
        clo:"M280 90 a34 34 0 1 1 0.1 0 M240 140 L320 140 L340 300 L310 460 L250 460 L220 300Z"}[an];
     el("path",{d:body,fill:css("--skin"),stroke:ink,"stroke-width":2},s);
-    const kid=an==="ryb"?[[200,250,110,10]]:an==="pta"?[[300,250,22,30],[270,262,22,30]]:[[262,250,12,22],[298,256,12,22]];
+    const kid=an==="ryb"?[[200,250,110,10]]:an==="pta"?[[300,245,22,28],[270,255,22,28]]:[[262,250,12,22],[298,256,12,22]];
     kid.forEach(([x,y,rx,ry])=>el("ellipse",{cx:x,cy:y,rx,ry,fill:css("--art"),stroke:ink,"stroke-width":1.5},s));
     if(an==="clo"){el("path",{d:"M262 272 L272 340 M298 278 L288 340",stroke:css("--hi"),"stroke-width":3},s);el("ellipse",{cx:280,cy:350,rx:16,ry:12,fill:css("--hi"),stroke:ink},s);drip(280,362,0,70,css("--hi"),3)}
     if(an==="ryb"){el("path",{d:"M130 250 q10 20 0 40",stroke:css("--muc2"),"stroke-width":5,fill:"none"},s);drip(125,270,-60,0,css("--vein"),3);txt(s,120,330,"žábry",{"text-anchor":"middle","font-size":13})}
-    if(an==="pta"){for(let i=0;i<3;i++){const f=(t*.4+i/3)%1;el("ellipse",{cx:125-10*f,cy:310+90*f,rx:9,ry:6,fill:"#ffffff",stroke:ink,opacity:1-f*.6},s)}txt(s,160,440,"bílá kyselina močová v trusu",{"font-size":14,fill:mut})}
-    txt(s,an==="clo"?360:280,an==="clo"?250:200,"ledviny",{"font-size":15,"font-weight":700,fill:css("--art")})}
+    if(an==="pta"){const KX=150,KY=305;
+      el("path",{d:`M380 215 C360 300 300 330 250 300 C220 280 200 300 ${KX+8} ${KY-4}`,stroke:css("--starch"),"stroke-width":9,fill:"none","stroke-linecap":"round"},s);
+      el("path",{d:`M282 280 C240 300 200 300 ${KX+10} ${KY+2}`,stroke:"#e6c84a","stroke-width":4,fill:"none"},s);
+      el("ellipse",{cx:330,cy:285,rx:14,ry:10,fill:css("--gum"),stroke:ink},s);
+      el("path",{d:`M318 292 C270 330 200 325 ${KX+10} ${KY+8}`,stroke:css("--gum"),"stroke-width":5,fill:"none"},s);
+      el("circle",{cx:KX,cy:KY,r:15,fill:css("--muc2"),stroke:ink,"stroke-width":2},s);
+      for(let i=0;i<3;i++){const f=(t*.4+i/3)%1;el("ellipse",{cx:KX-12-10*f,cy:KY+12+80*f,rx:9,ry:6,fill:i%2?"#ffffff":css("--caries"),stroke:ink,opacity:1-f*.6},s)}
+      txt(s,KX-20,KY-20,"kloaka",{"text-anchor":"end","font-size":14,"font-weight":700});
+      [["střevo",395,250,css("--starch")],["močovod",230,318,"#b8971d"],["vejcovod",350,318,css("--muc2")]].forEach(([n,x,y,c])=>txt(s,x,y,n,{"font-size":12,"font-weight":600,fill:c}));
+      txt(s,60,418,"do kloaky ústí trávicí, vylučovací i rozmnožovací soustava;",{"font-size":13,fill:mut});txt(s,60,436,"bílá kyselina močová odchází spolu s trusem",{"font-size":13,fill:mut})}
+    txt(s,an==="clo"?360:(an==="pta"?285:280),an==="clo"?250:(an==="pta"?205:200),"ledviny",{"font-size":15,"font-weight":700,fill:css("--art")})}
   const fam=[["amoniak","jedovatý, dobře rozpustný – potřebuje hodně vody"],["močovina","méně jedovatá, rozpustná"],["kyselina močová","málo rozpustná – šetří vodu"]];
   const cur=AN[an][3];fam.forEach(([n,d],i)=>{const y=462+i*0;});
   const g=el("g",{},s);fam.forEach(([n],i)=>{const on=cur.startsWith(n)||cur.includes(n);const x=50+i*165;el("rect",{x,y:458,width:150,height:30,rx:15,fill:on?css("--accent"):"none",stroke:on?css("--accent"):css("--line"),"stroke-width":1.5},g);txt(g,x+75,478,n,{"text-anchor":"middle","font-size":13,"font-weight":600,fill:on?"#fff":mut})})}
