@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ledviny a tvorba moči</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: laboratorní pult jako u předchozích animací – záložky, vlevo pokus, vpravo ovládání a vysvětlení */
+:root{
+  --bg:#f3f5f7; --panel:#ffffff; --ink:#18202a; --muted:#5b6673; --line:#d9dfe5;
+  --art:#d1263b; --vein:#2f6fd6; --skin:#f1d3c0; --skin2:#d9a98c; --muc:#f0a7a7; --muc2:#d77b7b; --cart:#dfe6ee; --cart2:#9fb0c2;
+  --lung:#f3b0ae; --lung2:#d9827f; --air:#d8ecfb; --mucus:#cfe3a6; --hi:#f2b705; --upper:#3b82f6; --lower:#e8873a;
+  --accent:#b3122b; --enamel:#fbfaf3; --dentin:#ecd9a6; --pulp:#e06a6a; --bone:#e9dcc6; --gum:#f2a3a8; --plaque:#e8cf5a; --caries:#5a3a1c; --tI:#3b82f6; --tC:#e8873a; --tP:#2a9d8f; --tM:#8b5cf6; --food:#e8c98f; --starch:#b07a2a; --ok:#1e8a3c; --bad:#c0392b; --warn:#c97a00; --navic:#4b3fd0; --navicbg:#eef0ff;
+  --f-display:"Familjen Grotesk","Helvetica Neue",Arial,sans-serif;
+  --f-body:"IBM Plex Sans","Segoe UI",Arial,sans-serif;
+  --f-mono:"IBM Plex Mono",Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#12161b; --panel:#1b2128; --ink:#e8ecf0; --muted:#9aa5b1; --line:#2c343d;
+  --art:#ff5a6a; --vein:#6aa2ff; --skin:#6b5446; --skin2:#8a6b58; --muc:#8a4a4a; --muc2:#a85f5f; --cart:#3a4655; --cart2:#6d8199;
+  --lung:#8a4c4b; --lung2:#a8605d; --air:#1e3346; --mucus:#5d7a2e; --hi:#ffd23f; --upper:#6aa2ff; --lower:#f0a030;
+  --accent:#e0405a; --enamel:#e8e6dc; --dentin:#b59c63; --pulp:#c24b4b; --bone:#5d5244; --gum:#a8606a; --plaque:#b59a2a; --caries:#2a1a0c; --tI:#6aa2ff; --tC:#f0a030; --tP:#4cc0b0; --tM:#a99cff; --food:#8a7244; --starch:#e0b060; --ok:#4cc46d; --bad:#ff6b5a; --warn:#f0a030; --navic:#a99cff; --navicbg:#25233d; color-scheme:dark}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.5;margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 40px}
+.wrap{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 20px}
+h1{font-family:var(--f-display);font-size:clamp(1.7rem,3.4vw,2.4rem);margin:0;letter-spacing:-.01em;text-wrap:balance}
+h1 span{color:var(--art)}
+.sub{color:var(--muted);margin:0;font-size:.95rem}
+nav{display:flex;flex-wrap:wrap;gap:6px;border-bottom:2px solid var(--line)}
+nav button{font:600 1rem var(--f-body);background:none;border:0;color:var(--muted);padding:10px 14px;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px}
+nav button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--vein);outline-offset:2px}
+.stage{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:760px){.stage{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px;min-width:0}
+.panel h2{font-family:var(--f-display);font-size:1.3rem;margin:0 0 6px}
+.panel p{margin:0 0 10px}
+.ctrl{display:flex;flex-direction:column;gap:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{font:600 .95rem var(--f-body);padding:9px 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:var(--panel)}
+.status{font-family:var(--f-display);font-size:1.15rem;margin:0}
+.status.ok{color:var(--ok)} .status.bad{color:var(--bad)} .status.warn{color:var(--warn)}
+.note{font-size:.9rem;color:var(--muted);border-top:1px solid var(--line);padding-top:10px;margin:0}
+.navic{font-size:.9rem;background:var(--navicbg);border-left:4px solid var(--navic);padding:8px 12px;border-radius:6px;margin:0}
+.navic b.tag{color:var(--navic);font-size:.75rem;letter-spacing:.04em;display:block;margin-bottom:2px}
+svg{display:block;width:100%;height:auto}
+svg text{font-family:var(--f-body);fill:var(--ink)}
+label.sl{display:flex;flex-direction:column;gap:4px;font-weight:500}
+label.sl output{font-family:var(--f-mono);color:var(--accent);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.read{font-family:var(--f-mono);font-size:1.1rem;font-variant-numeric:tabular-nums;margin:0}
+.part{cursor:pointer;transition:opacity .2s}
+svg.dim .part:not(.sel){opacity:.3}
+.part.sel{filter:drop-shadow(0 0 5px var(--hi)) drop-shadow(0 0 2px var(--hi))}
+.score{font-family:var(--f-mono);font-size:1rem;color:var(--muted)}
+table.air{border-collapse:collapse;width:100%;font-size:.92rem}
+table.air td,table.air th{border:1px solid var(--line);padding:4px 8px;text-align:left}
+table.air th{background:var(--bg)}
+table.air td.on{background:var(--accent);color:#fff;font-weight:700}
+.chk{display:flex;flex-wrap:wrap;gap:6px}
+.big{font-family:var(--f-display);font-size:2rem;font-weight:700;margin:0;font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+.meter{display:grid;grid-template-columns:110px 1fr 54px;gap:8px;align-items:center;font-size:.92rem}
+.meter .bar{height:12px;border-radius:6px;background:var(--line);overflow:hidden}
+.meter .bar i{display:block;height:100%;background:var(--vein);border-radius:6px}
+.meter b{font-family:var(--f-mono);font-weight:500;text-align:right}
+.chk .btn{padding:7px 12px}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:.88rem}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{width:14px;height:14px;border-radius:3px;display:inline-block}
+ul.off{margin:0;padding-left:20px;font-size:.95rem}
+ul.off li{margin-bottom:4px}
+.meter{display:grid;grid-template-columns:120px 1fr 64px;gap:8px;align-items:center;font-size:.92rem}
+.meter .bar{height:12px;border-radius:6px;background:var(--line);overflow:hidden}
+.meter .bar i{display:block;height:100%;border-radius:6px;background:var(--vein)}
+.meter b{font-family:var(--f-mono);font-weight:500;text-align:right}
+.steps{display:flex;flex-wrap:wrap;gap:6px}
+.steps .btn{font-weight:700}
+.steps .btn.done{background:var(--ok);color:#fff;border-color:var(--ok)}
+.tok{display:inline-block}
+
+.card{display:inline-block}
+</style>
+
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Ledviny <span>a tvorba moči</span></h1>
+  <p class="sub">Interaktivní pokusy k 1. hodině · Vylučovací soustava</p>
+</header>
+
+<nav role="tablist" aria-label="Pokusy">
+  <button role="tab" id="t-ev" aria-selected="true" data-p="p-ev">1 · Evoluce a přehled</button>
+  <button role="tab" id="t-ne" aria-selected="false" data-p="p-ne">2 · Nefron</button>
+  <button role="tab" id="t-co" aria-selected="false" data-p="p-co">3 · Co by se stalo, kdyby…</button>
+  <button role="tab" id="t-od" aria-selected="false" data-p="p-od">4 · Odkud je odpad</button>
+</nav>
+
+<!-- 1 EVOLUCE A PŘEHLED -->
+<section class="stage" id="p-ev" role="tabpanel" aria-labelledby="t-ev">
+  <div class="panel"><svg id="evSvg" viewBox="0 0 560 500" role="img" aria-label="Vylučovací orgány"></svg></div>
+  <div class="panel ctrl">
+    <div class="row" role="group" aria-label="Část">
+      <button class="btn" data-ev="a" aria-pressed="true">A · Evoluce</button><button class="btn" data-ev="b">B · Kudy odpad ven</button><button class="btn" data-ev="c">C · Řez ledvinou</button>
+    </div>
+    <div id="evA">
+      <p>Vyber živočicha. Uvidíš jeho vylučovací orgán v činnosti.</p>
+      <div class="chk" role="group" aria-label="Živočich">
+        <button class="btn" data-an="tre" aria-pressed="true">trepka</button><button class="btn" data-an="plo">ploštěnka</button><button class="btn" data-an="ziz">žížala</button><button class="btn" data-an="hmy">hmyz</button><button class="btn" data-an="rak">rak</button><button class="btn" data-an="ryb">ryba</button><button class="btn" data-an="pta">pták</button><button class="btn" data-an="clo">člověk</button>
+      </div>
+    </div>
+    <div id="evB" hidden><p>Klikni na orgán – co jím odchází z těla?</p>
+      <div class="chk"><button class="btn" data-ou="pl">plíce</button><button class="btn" data-ou="ku">kůže</button><button class="btn" data-ou="st">střevo</button><button class="btn" data-ou="le">ledviny</button></div></div>
+    <div id="evC" hidden><p>Klikni na část ledviny, nebo si dej úkol „najdi“.</p>
+      <div class="row"><button class="btn primary" id="kFind">najdi…</button><span class="score" id="kScore"></span></div></div>
+    <p class="status" id="evStatus"></p>
+    <p id="evText"></p>
+    <p class="navic" id="evNavic"><b class="tag">NAVÍC – NAD RÁMEC UČEBNICE</b>Vývoj vylučovacích orgánů není v učebnici biologie člověka – stačí vyjmenovat typy a příklady.</p>
+  </div>
+</section>
+
+<!-- 2 NEFRON -->
+<section class="stage" id="p-ne" role="tabpanel" aria-labelledby="t-ne" hidden>
+  <div class="panel"><canvas id="neCv" width="560" height="500" style="width:100%;height:auto;display:block" role="img" aria-label="Nefron – tvorba moči"></canvas></div>
+  <div class="panel ctrl">
+    <div>
+      <h2>Cedník na krev</h2>
+      <p>Krev přitéká do glomerulu. Sleduj, co projde filtrem a co se cestou kanálkem vrátí do krve.</p>
+    </div>
+    <div class="row" role="group" aria-label="Děje">
+      <button class="btn" data-md="f">1 · jen filtrace</button><button class="btn" data-md="fr">2 · + zpětné vstřebávání</button><button class="btn" data-md="frs" aria-pressed="true">3 · + sekrece</button>
+    </div>
+    <div class="legend" id="neLeg"></div>
+    <div class="row" role="group" aria-label="Části nefronu" id="neParts"></div>
+    <p class="big" id="neBig"></p>
+    <div id="neUrine"></div>
+    <p id="neText"></p>
+    <p class="note">Model je zjednodušený: jedna kulička nepředstavuje skutečné množství. Primární moč <b>150–200 l</b> za den, definitivní moč <b>1,5–2 l</b> za den.</p>
+  </div>
+</section>
+
+<!-- 3 CO BY SE STALO -->
+<section class="stage" id="p-co" role="tabpanel" aria-labelledby="t-co" hidden>
+  <div class="panel"><canvas id="coCv" width="560" height="500" style="width:100%;height:auto;display:block" role="img" aria-label="Poruchy tvorby moči"></canvas></div>
+  <div class="panel ctrl">
+    <div>
+      <h2>Co by se stalo, kdyby…</h2>
+      <p>Vyber poruchu a sleduj, co se objeví v moči.</p>
+    </div>
+    <div class="chk" role="group" aria-label="Porucha">
+      <button class="btn" data-fa="ok" aria-pressed="true">zdravá ledvina</button><button class="btn" data-fa="fi">poškozený filtr</button><button class="btn" data-fa="gl">moc glukózy v krvi</button><button class="btn" data-fa="wa">kanálky nevracejí vodu</button>
+    </div>
+    <p class="big" id="coBig"></p>
+    <div id="coUrine"></div>
+    <p class="status" id="coStatus"></p>
+    <p id="coText"></p>
+    <p class="navic"><b class="tag">NAVÍC – NAD RÁMEC UČEBNICE</b>Kanálky dokážou vrátit jen omezené množství glukózy za čas. Když je jí v krvi moc (neléčená cukrovka), zbytek projde do moči.</p>
+  </div>
+</section>
+
+<!-- 4 ODKUD JE ODPAD -->
+<section class="stage" id="p-od" role="tabpanel" aria-labelledby="t-od" hidden>
+  <div class="panel"><svg id="odSvg" viewBox="0 0 560 500" role="img" aria-label="Původ odpadních látek v moči"></svg></div>
+  <div class="panel ctrl">
+    <div>
+      <h2>S odpadem do kanálku</h2>
+      <p>Spusť cestu a sleduj, jak z látek v těle vzniká odpad, který odchází močí.</p>
+    </div>
+    <div class="chk" role="group" aria-label="Cesta">
+      <button class="btn" data-od="0">▶ bílkovina z jídla</button><button class="btn" data-od="1">▶ nukleové kyseliny</button><button class="btn" data-od="2">▶ stará červená krvinka</button><button class="btn" id="odAll">▶ všechny</button><button class="btn" id="odRes">znovu</button>
+    </div>
+    <p class="status" id="odStatus"></p>
+    <p id="odText"></p>
+  </div>
+</section>
+</div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const NS="http://www.w3.org/2000/svg";
+const el=(t,a={},p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const txt=(p,x,y,s,a={})=>{const t=el("text",{x,y,...a},p);t.textContent=s;return t};
+const press=(sel,b)=>$$(sel).forEach(x=>x.setAttribute("aria-pressed",x===b));
+const rnd=i=>{const x=Math.sin(i*12.9898+78.233)*43758.5453;return x-Math.floor(x)};
+let tab="p-ev", T=0;
+$$("nav button").forEach(b=>b.addEventListener("click",()=>{
+  $$("nav button").forEach(x=>{x.setAttribute("aria-selected",x===b);$("#"+x.dataset.p).hidden=x!==b});tab=b.dataset.p;draw()}));
+
+/* ===================== 1 EVOLUCE A PŘEHLED ===================== */
+let ev="a", an="tre", ou=null, kSel=null, kFind=null, kOk=0, kTot=0;
+const AN={
+ tre:["trepka (prvok)","stažitelná (pulzující) vakuola","Přívodné kanálky sbírají z cytoplazmy nadbytečnou vodu do vakuoly. Ta se pak stáhne a vodu vystříkne ven z buňky. Ve sladké vodě do buňky neustále proniká voda – bez vakuoly by praskla.","amoniak (povrchem buňky)"],
+ plo:["ploštěnka (ploštěnci)","protonefridie","Slepě začínající kanálky prostupují celým tělem. Na jejich začátku jsou plaménkové buňky – svazek řasinek kmitá jako plamínek a žene tekutinu kanálky k otvorům na povrchu těla.","amoniak"],
+ ziz:["žížala (kroužkovci)","metanefridie","V každém článku je pár metanefridií. Kanálek začíná obrvenou nálevkou v tělní dutině, nasává tekutinu, cestou se z ní vstřebává zpět, co je potřeba, a zbytek odchází otvorem ven.","amoniak a močovina"],
+ hmy:["hmyz (členovci)","Malpighiho trubice","Tenké slepé trubice plavou v krvomíze a nasávají z ní odpad. Ústí do střeva na rozhraní středního a zadního střeva – odpad odchází spolu s trusem. Voda se v zadním střevě vstřebá zpět.","kyselina močová (šetří vodu)"],
+ rak:["rak (korýši)","zelené (tykadlové) žlázy","Pár žláz v hlavové části, vývod ústí na bázi tykadel. Filtrují krvomízu podobně jako ledviny.","amoniak (hlavně žábrami)"],
+ ryb:["ryba (obratlovci)","prvoledviny (mezonefros)","Ledviny tvořené nefrony filtrují krev. Sladkovodní ryby vylučují hodně řídké moči – do těla jim osmózou proniká voda.","amoniak (hlavně žábrami)"],
+ pta:["pták (obratlovci)","zaledviny (metanefros)","Ledviny ptáků vylučují málo rozpustnou kyselinu močovou – skoro bez vody. Bílá část ptačího trusu je právě kyselina močová.","kyselina močová"],
+ clo:["člověk (savci)","zaledviny (metanefros)","Dvě ledviny, každá s více než milionem nefronů. Moč odtéká močovody do močového měchýře a močovou trubicí ven.","močovina"],
+};
+const OU={pl:["plíce – dýchací soustava","oxid uhličitý (CO₂), který vzniká při buněčném dýchání","var(--vein)"],
+ ku:["kůže – kožní žlázy","pot: voda, ionty, močovina (a kyselina mléčná)","var(--warn)"],
+ st:["střevo – trávicí soustava","stolice: nestrávené zbytky potravy a žlučová barviva (odpad z odbourávání hemoglobinu)","var(--caries)"],
+ le:["ledviny – močová soustava","moč: voda s rozpuštěnými odpadními a nadbytečnými látkami (močovina, kyselina močová, urobilin, ionty …)","var(--hi)"]};
+const KP={pouzdro:["vazivové pouzdro","tuhý obal ledviny"],kura:["kůra","světlá vnější vrstva – jsou v ní ledvinová tělíska nefronů"],dren:["dřeň – ledvinová pyramida","dřeň je rozdělená na jehlanovité pyramidy; vedou jimi Henleovy kličky a sběrné kanálky"],papila:["ledvinová papila","vrchol pyramidy – ústí do kalichu, odkapává z ní moč"],kalich:["kalich","sbírá moč z papily"],panvicka:["pánvička","kalichy se spojují do pánvičky, ta pokračuje močovodem"],mocovod:["močovod","odvádí moč do močového měchýře"],tepna:["ledvinová tepna","přivádí krev přímo z břišní aorty – pod vysokým tlakem"],zila:["ledvinová žíla","odvádí krev do dolní duté žíly"]};
+$$("[data-ev]").forEach(b=>b.addEventListener("click",()=>{press("[data-ev]",b);ev=b.dataset.ev;$("#evA").hidden=ev!=="a";$("#evB").hidden=ev!=="b";$("#evC").hidden=ev!=="c";$("#evNavic").hidden=ev!=="a";ou=null;kSel=null;evInfo();drawEv()}));
+$$("[data-an]").forEach(b=>b.addEventListener("click",()=>{press("[data-an]",b);an=b.dataset.an;evInfo();drawEv()}));
+$$("[data-ou]").forEach(b=>b.addEventListener("click",()=>{press("[data-ou]",b);ou=b.dataset.ou;evInfo();drawEv()}));
+$("#kFind").addEventListener("click",()=>{const k=Object.keys(KP);let n;do{n=k[Math.floor(Math.random()*k.length)]}while(n===kFind&&k.length>1);kFind=n;kSel=null;$("#evStatus").className="status";$("#evStatus").textContent="Najdi: "+KP[n][0];$("#evText").textContent="";drawEv()});
+function evInfo(){const s=$("#evStatus"),t=$("#evText");s.className="status";
+  if(ev==="a"){const a=AN[an];s.textContent=a[0]+" → "+a[1];t.innerHTML=a[2]+"<br><b>Hlavní dusíkatý odpad:</b> "+a[3]}
+  else if(ev==="b"){if(!ou){s.textContent="Čtyři cesty ven";t.textContent="Vylučování (exkrece) zajišťuje několik soustav. Klikni na orgán."}else{s.textContent=OU[ou][0];t.textContent=OU[ou][1]}}
+  else{if(!kFind){s.textContent=kSel?KP[kSel][0]:"Řez ledvinou";t.textContent=kSel?KP[kSel][1]:"Klikni na libovolnou část."}}}
+function kClick(id){if(kFind){kTot++;const s=$("#evStatus");if(id===kFind){kOk++;s.className="status ok";s.textContent="Správně – "+KP[id][0];$("#evText").textContent=KP[id][1];kFind=null}else{s.className="status bad";s.textContent="To je "+KP[id][0]+". Hledej: "+KP[kFind][0]}$("#kScore").textContent=kOk+" / "+kTot}else{kSel=id;evInfo()}drawEv()}
+
+function drawEv(){const s=$("#evSvg");s.innerHTML="";
+  if(ev==="a")drawAnimal(s);else if(ev==="b")drawOut(s);else drawKid(s)}
+function drawAnimal(s){const t=T, ink=css("--ink"), hi=css("--hi"), mut=css("--muted");
+  const cap=(a,b)=>{txt(s,280,40,a,{"text-anchor":"middle","font-size":20,"font-weight":700});txt(s,280,64,b,{"text-anchor":"middle","font-size":15,fill:mut})};
+  const drip=(x,y,dx,dy,col,n=4)=>{for(let i=0;i<n;i++){const f=((t*0.6+i/n)%1);el("circle",{cx:x+dx*f,cy:y+dy*f,r:4*(1-f*.5),fill:col,opacity:1-f},s)}};
+  const A=AN[an]; cap(A[0],A[1]);
+  if(an==="tre"){const g=el("g",{},s);el("ellipse",{cx:280,cy:270,rx:200,ry:110,fill:css("--mucus"),stroke:ink,"stroke-width":2},g);
+    for(let i=0;i<60;i++){const a=i/60*Math.PI*2,w=Math.sin(t*8+i)*4;el("line",{x1:280+200*Math.cos(a),y1:270+110*Math.sin(a),x2:280+(214+w)*Math.cos(a),y2:270+(122+w)*Math.sin(a),stroke:ink,"stroke-width":1.2},g)}
+    el("ellipse",{cx:300,cy:280,rx:40,ry:26,fill:css("--skin2")},g);txt(g,300,326,"jádro",{"text-anchor":"middle","font-size":13});
+    [[170,250],[400,250]].forEach(([vx,vy],k)=>{const ph=(t*0.5+k*.5)%1, r=ph<.8?6+ph*22:28*(1-(ph-.8)/.2*0.8);
+      for(let j=0;j<6;j++){const a=j/6*Math.PI*2;el("line",{x1:vx+r*Math.cos(a),y1:vy+r*Math.sin(a),x2:vx+(r+26*(ph<.8?1:.3))*Math.cos(a),y2:vy+(r+26*(ph<.8?1:.3))*Math.sin(a),stroke:css("--vein"),"stroke-width":3,"stroke-linecap":"round"},g)}
+      el("circle",{cx:vx,cy:vy,r,fill:css("--air"),stroke:css("--vein"),"stroke-width":2.5},g);
+      if(ph>.8){const f=(ph-.8)/.2;el("circle",{cx:vx,cy:vy-110*f-20,r:6,fill:css("--vein"),opacity:1-f},g)}});
+    txt(s,170,140,"stažitelná vakuola",{"text-anchor":"middle","font-size":14,"font-weight":600});
+    txt(s,280,440,"vakuola se plní vodou z přívodných kanálků → stáhne se → voda ven",{"text-anchor":"middle","font-size":14,fill:mut})}
+  else if(an==="plo"){el("path",{d:"M100 270 C110 200 200 180 300 185 C420 190 480 230 470 270 C480 310 420 350 300 355 C200 360 110 340 100 270Z",fill:css("--skin"),stroke:ink,"stroke-width":2},s);
+    el("circle",{cx:150,cy:255,r:6,fill:ink},s);el("circle",{cx:150,cy:285,r:6,fill:ink},s);
+    [-1,1].forEach(sd=>{const y0=270+sd*45;el("path",{d:`M140 ${y0} L440 ${y0}`,stroke:css("--vein"),"stroke-width":3,fill:"none"},s);
+      for(let i=0;i<6;i++){const x=170+i*48;const y1=y0+sd*18;el("line",{x1:x,y1:y0,x2:x+14,y2:y1,stroke:css("--vein"),"stroke-width":2},s);
+        const fl=Math.sin(t*14+i)*3;el("path",{d:`M${x+14} ${y1} l${-5+fl} ${sd*10} l${10} 0 Z`,fill:hi,stroke:css("--warn")},s)}
+      el("circle",{cx:300,cy:y0,r:5,fill:"none",stroke:ink,"stroke-width":2},s);drip(300,y0,0,sd*70,css("--vein"),3)});
+    txt(s,470,150,"plaménkové buňky",{"text-anchor":"end","font-size":14,"font-weight":600});txt(s,280,430,"řasinky v plaménkových buňkách „blikají“ a ženou tekutinu kanálky ven",{"text-anchor":"middle","font-size":14,fill:mut})}
+  else if(an==="ziz"){for(let i=0;i<9;i++){const x=60+i*50;el("rect",{x,y:220,width:48,height:90,rx:i===0?40:(i===8?30:10),fill:css("--muc"),stroke:ink,"stroke-width":1.5},s);
+      const hl=i>=3&&i<=5;const c=hl?css("--accent"):css("--muc2");
+      el("path",{d:`M${x+10} 250 q8 -14 16 0 q8 14 0 22 q-10 8 -4 22 l6 16`,fill:"none",stroke:c,"stroke-width":hl?3:2},s);
+      el("path",{d:`M${x+4} 244 l12 -8 l4 12 Z`,fill:c},s);
+      if(hl)drip(x+28,310,0,60,css("--warn"),3)}
+    txt(s,280,190,"v každém článku pár metanefridií",{"text-anchor":"middle","font-size":14,"font-weight":600});
+    txt(s,140,400,"nálevka sbírá tekutinu z tělní dutiny",{"font-size":14,fill:mut});txt(s,140,422,"→ kanálek → otvor na povrchu těla",{"font-size":14,fill:mut})}
+  else if(an==="hmy"){el("ellipse",{cx:130,cy:270,rx:40,ry:36,fill:css("--bone"),stroke:ink,"stroke-width":2},s);
+    el("ellipse",{cx:225,cy:270,rx:60,ry:48,fill:css("--bone"),stroke:ink,"stroke-width":2},s);
+    el("ellipse",{cx:380,cy:270,rx:110,ry:70,fill:css("--bone"),stroke:ink,"stroke-width":2},s);
+    el("path",{d:"M100 270 L480 270",stroke:css("--starch"),"stroke-width":10,"stroke-linecap":"round"},s);
+    for(let i=0;i<6;i++){const a=(i-2.5)*.45;el("path",{d:`M320 270 q${40*Math.cos(a)} ${-60+i*24} ${120*Math.cos(a)} ${-50+i*20}`,fill:"none",stroke:css("--ok"),"stroke-width":3},s);
+      const f=(t*.5+i/6)%1;el("circle",{cx:320+120*Math.cos(a)*(1-f),cy:270+(-50+i*20)*(1-f),r:3.5,fill:css("--warn")},s)}
+    drip(480,270,60,0,css("--warn"),3);
+    txt(s,420,170,"Malpighiho trubice",{"text-anchor":"middle","font-size":14,"font-weight":600,fill:css("--ok")});txt(s,250,350,"střevo",{"text-anchor":"middle","font-size":13});
+    txt(s,280,430,"odpad z krvomízy → trubice → střevo → ven s trusem",{"text-anchor":"middle","font-size":14,fill:mut})}
+  else if(an==="rak"){el("path",{d:"M150 270 C150 220 230 200 300 205 C380 210 430 230 470 250 C500 262 500 280 470 292 C430 310 380 330 300 335 C230 340 150 320 150 270Z",fill:css("--art"),opacity:.8,stroke:ink,"stroke-width":2},s);
+    el("path",{d:"M160 250 C120 200 80 160 40 120",stroke:ink,"stroke-width":3,fill:"none"},s);el("path",{d:"M160 262 C110 230 70 210 30 200",stroke:ink,"stroke-width":3,fill:"none"},s);
+    el("circle",{cx:180,cy:265,r:16,fill:"#3fae49",stroke:ink,"stroke-width":2},s);drip(168,252,-50,-40,"#3fae49",3);
+    txt(s,210,320,"zelená (tykadlová) žláza",{"font-size":14,"font-weight":600});txt(s,280,430,"vývod ústí na bázi tykadel",{"text-anchor":"middle","font-size":14,fill:mut})}
+  else{const body={ryb:"M80 270 C140 200 320 190 420 250 L500 200 L490 270 L500 340 L420 290 C320 350 140 340 80 270Z",
+       pta:"M120 300 C120 230 200 200 280 210 C320 160 380 150 420 170 L470 175 L425 195 C430 260 380 330 280 340 C200 345 120 340 120 300Z",
+       clo:"M280 90 a34 34 0 1 1 0.1 0 M240 140 L320 140 L340 300 L310 460 L250 460 L220 300Z"}[an];
+    el("path",{d:body,fill:css("--skin"),stroke:ink,"stroke-width":2},s);
+    const kid=an==="ryb"?[[200,250,110,10]]:an==="pta"?[[300,250,22,30],[270,262,22,30]]:[[262,250,12,22],[298,256,12,22]];
+    kid.forEach(([x,y,rx,ry])=>el("ellipse",{cx:x,cy:y,rx,ry,fill:css("--art"),stroke:ink,"stroke-width":1.5},s));
+    if(an==="clo"){el("path",{d:"M262 272 L272 340 M298 278 L288 340",stroke:css("--hi"),"stroke-width":3},s);el("ellipse",{cx:280,cy:350,rx:16,ry:12,fill:css("--hi"),stroke:ink},s);drip(280,362,0,70,css("--hi"),3)}
+    if(an==="ryb"){el("path",{d:"M130 250 q10 20 0 40",stroke:css("--muc2"),"stroke-width":5,fill:"none"},s);drip(125,270,-60,0,css("--vein"),3);txt(s,120,330,"žábry",{"text-anchor":"middle","font-size":13})}
+    if(an==="pta"){for(let i=0;i<3;i++){const f=(t*.4+i/3)%1;el("ellipse",{cx:125-10*f,cy:310+90*f,rx:9,ry:6,fill:"#ffffff",stroke:ink,opacity:1-f*.6},s)}txt(s,160,440,"bílá kyselina močová v trusu",{"font-size":14,fill:mut})}
+    txt(s,an==="clo"?360:280,an==="clo"?250:200,"ledviny",{"font-size":15,"font-weight":700,fill:css("--art")})}
+  const fam=[["amoniak","jedovatý, dobře rozpustný – potřebuje hodně vody"],["močovina","méně jedovatá, rozpustná"],["kyselina močová","málo rozpustná – šetří vodu"]];
+  const cur=AN[an][3];fam.forEach(([n,d],i)=>{const y=462+i*0;});
+  const g=el("g",{},s);fam.forEach(([n],i)=>{const on=cur.startsWith(n)||cur.includes(n);const x=50+i*165;el("rect",{x,y:458,width:150,height:30,rx:15,fill:on?css("--accent"):"none",stroke:on?css("--accent"):css("--line"),"stroke-width":1.5},g);txt(g,x+75,478,n,{"text-anchor":"middle","font-size":13,"font-weight":600,fill:on?"#fff":mut})})}
+function drawOut(s){const ink=css("--ink"),t=T,mut=css("--muted");
+  el("circle",{cx:280,cy:70,r:44,fill:css("--skin"),stroke:ink,"stroke-width":2},s);
+  const body=el("path",{d:"M200 125 L360 125 C380 125 390 140 392 160 L400 400 L160 400 L168 160 C170 140 180 125 200 125Z",fill:css("--skin"),stroke:ou==="ku"?css("--warn"):ink,"stroke-width":ou==="ku"?6:2,class:"part"+(ou==="ku"?" sel":"")},s);
+  body.addEventListener("click",()=>{ou="ku";press("[data-ou]",$('[data-ou="ku"]'));evInfo();drawEv()});
+  const part=(id,f)=>{const g=el("g",{class:"part"+(ou===id?" sel":"")},s);f(g);g.addEventListener("click",e=>{e.stopPropagation();ou=id;press("[data-ou]",$(`[data-ou="${id}"]`));evInfo();drawEv()})};
+  part("pl",g=>{el("ellipse",{cx:240,cy:195,rx:34,ry:55,fill:css("--lung"),stroke:ink},g);el("ellipse",{cx:320,cy:195,rx:34,ry:55,fill:css("--lung"),stroke:ink},g)});
+  part("le",g=>{el("ellipse",{cx:230,cy:290,rx:16,ry:26,fill:css("--art"),stroke:ink},g);el("ellipse",{cx:330,cy:294,rx:16,ry:26,fill:css("--art"),stroke:ink},g);el("path",{d:"M232 316 L270 372 M328 320 L290 372",stroke:css("--hi"),"stroke-width":3},g);el("ellipse",{cx:280,cy:380,rx:18,ry:12,fill:css("--hi"),stroke:ink},g)});
+  part("st",g=>{el("path",{d:"M220 330 q30 -30 60 0 q30 30 60 0 q-10 40 -60 30 q-40 -6 -60 -30Z",fill:css("--food"),stroke:ink},g);el("path",{d:"M300 360 L300 396",stroke:css("--starch"),"stroke-width":8},g)});
+  ["plíce","ledviny","střevo"].forEach(()=>{});
+  const flow=(x,y,dx,dy,col,n,lab)=>{for(let i=0;i<n;i++){const f=(t*.5+i/n)%1;el("circle",{cx:x+dx*f,cy:y+dy*f,r:6,fill:col,opacity:1-f*.7},s)}txt(s,x+dx,y+dy+(dy<0?-12:24),lab,{"text-anchor":"middle","font-size":15,"font-weight":700})};
+  if(ou==="pl")flow(280,100,120,-70,css("--vein"),5,"CO₂");
+  if(ou==="ku")[[180,200],[385,220],[175,330],[392,330]].forEach(([x,y],i)=>flow(x,y,(x<280?-60:60),20,css("--warn"),3,i===0?"pot":""));
+  if(ou==="st")flow(300,398,0,80,css("--caries"),3,"");
+  if(ou==="le")flow(280,392,0,80,css("--hi"),4,"");
+  txt(s,280,494,"klikni na plíce, kůži, střevo nebo ledviny",{"text-anchor":"middle","font-size":13,fill:mut})}
+function drawKid(s){const ink=css("--ink"),mut=css("--muted");
+  const P=(id,f)=>{const g=el("g",{class:"part"+(kSel===id?" sel":"")},s);f(g);g.addEventListener("click",e=>{e.stopPropagation();kClick(id)})};
+  if(kSel)s.classList.add("dim");else s.classList.remove("dim");
+  const bean="M300 40 C430 35 510 140 505 255 C500 380 420 470 300 465 C215 462 185 405 215 345 C232 312 240 295 240 255 C240 215 232 198 215 165 C185 105 215 45 300 40Z";
+  P("pouzdro",g=>el("path",{d:bean,fill:"none",stroke:"#cfc6b8","stroke-width":14},g));
+  P("kura",g=>el("path",{d:bean,fill:"#e9a6a0",stroke:ink,"stroke-width":2},g));
+  const H=[255,255];const ang=[-68,-40,-12,16,44,70];
+  ang.forEach((a,i)=>{const r=a*Math.PI/180,ca=Math.cos(r),sa=Math.sin(r),w=.17;
+    const ap=[H[0]+92*ca,H[1]+92*sa],b1=[H[0]+205*Math.cos(r-w),H[1]+205*Math.sin(r-w)],b2=[H[0]+205*Math.cos(r+w),H[1]+205*Math.sin(r+w)];
+    P("dren",g=>el("path",{d:`M${ap[0]} ${ap[1]} L${b1[0]} ${b1[1]} Q${H[0]+222*ca} ${H[1]+222*sa} ${b2[0]} ${b2[1]}Z`,fill:"#b9575a",stroke:ink,"stroke-width":1},g));
+    P("papila",g=>el("circle",{cx:ap[0]+4*ca,cy:ap[1]+4*sa,r:7,fill:"#8e3a3e"},g));
+    P("kalich",g=>{const p=(rr,da)=>[H[0]+rr*Math.cos(r+da),H[1]+rr*Math.sin(r+da)];const a1=p(58,-.13),a2=p(104,-.24),a3=p(88,0),a4=p(104,.24),a5=p(58,.13);
+      el("path",{d:`M${a1[0]} ${a1[1]} L${a2[0]} ${a2[1]} Q${a3[0]} ${a3[1]} ${a4[0]} ${a4[1]} L${a5[0]} ${a5[1]}Z`,fill:"#f1e3b0",stroke:ink,"stroke-width":1},g)})});
+  P("panvicka",g=>{const pp=a=>[H[0]+62*Math.cos(a*Math.PI/180),H[1]+62*Math.sin(a*Math.PI/180)];let d=`M${pp(-80).join(" ")}`;for(let a=-70;a<=80;a+=10)d+=` L${pp(a).join(" ")}`;d+=" L238 330 L212 332 L224 270 L236 196Z";el("path",{d,fill:"#f1e3b0",stroke:ink,"stroke-width":1.5},g)});
+  P("mocovod",g=>el("path",{d:"M225 328 C205 375 185 425 178 495",stroke:"#e6cf7a","stroke-width":14,fill:"none"},g));
+  P("tepna",g=>el("path",{d:"M30 220 C120 215 180 222 240 235",stroke:css("--art"),"stroke-width":16,fill:"none","stroke-linecap":"round"},g));
+  P("zila",g=>el("path",{d:"M30 275 C120 278 180 272 240 262",stroke:css("--vein"),"stroke-width":18,fill:"none","stroke-linecap":"round"},g));
+  if(!kFind&&!kSel)[["kůra",470,120],["pyramida",400,255],["pánvička",300,370],["močovod",130,470],["tepna",60,205],["žíla",60,302]].forEach(([n,x,y])=>txt(s,x,y,n,{"text-anchor":"middle","font-size":14,"font-weight":600}))}
+
+/* ===================== 2 + 3 NEFRON (canvas) ===================== */
+const TY={W:["voda","--vein",2.6],N:["Na⁺ (ionty)","--tM",3],G:["glukóza","--hi",3.8],A:["aminokyseliny","--ok",3.2],U:["močovina","--caries",3.2],S:["sekretované látky (léky, toxiny)","--tC",3.2],P:["velké bílkoviny","--cart2",6.5],R:["krvinky","--art",7.5]};
+const SEG=[["gl","ledvinové tělísko",0,0,"Glomerulus (klubíčko tepének s otvory) + Bowmanův váček. Krevní tlak tu protlačí vodu a všechny malé molekuly do váčku – FILTRACE. Vzniká primární moč. Krvinky a velké bílkoviny neprojdou."],
+ ["pr","proximální kanálek",0,1,"Tady se vrací nejvíc látek zpět do krve – ZPĚTNÉ VSTŘEBÁVÁNÍ: všechna glukóza a aminokyseliny, většina vody a iontů. Buňky mají mikroklky a mnoho mitochondrií (ATP pro aktivní transport). Probíhá tu i SEKRECE."],
+ ["he","Henleova klička",1,2,"Sahá do dřeně. Vstřebávají se sodné ionty (Na⁺) a voda."],
+ ["di","distální kanálek",2,3,"Doladí se množství Na⁺ (řídí hormon aldosteron – příští hodina)."],
+ ["sb","sběrný kanálek",3,4,"Poslední zpětné vstřebávání vody (řídí antidiuretický hormon ADH – příští hodina). Vede definitivní moč ke kalichu."]];
+function mkPath(pts){const L=[0];for(let i=1;i<pts.length;i++)L.push(L[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));return{pts,L,len:L[L.length-1]}}
+function at(p,d){d=Math.max(0,Math.min(p.len,d));let i=1;while(i<p.L.length-1&&p.L[i]<d)i++;const f=(d-p.L[i-1])/(p.L[i]-p.L[i-1]||1),a=p.pts[i-1],b=p.pts[i];return[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,Math.atan2(b[1]-a[1],b[0]-a[0])]}
+function smooth(pts,n=6){const o=[];for(let i=0;i<pts.length-1;i++){const p0=pts[Math.max(0,i-1)],p1=pts[i],p2=pts[i+1],p3=pts[Math.min(pts.length-1,i+2)];for(let k=0;k<n;k++){const t=k/n,t2=t*t,t3=t2*t;o.push([0,1].map(j=>.5*((2*p1[j])+(-p0[j]+p2[j])*t+(2*p0[j]-5*p1[j]+4*p2[j]-p3[j])*t2+(-p0[j]+3*p1[j]-3*p2[j]+p3[j])*t3)))}}o.push(pts[pts.length-1]);return o}
+const TUBE_RAW=[[141,115],[158,116],[180,96],[205,138],[232,96],[258,140],[284,100],[306,138],[318,180],[318,300],[320,420],[338,462],[358,420],[360,300],[362,200],[380,150],[405,190],[428,148],[452,186],[476,160],[486,200],[486,330],[486,488]];
+const TUBE=mkPath(smooth(TUBE_RAW));
+// hranice segmentů podle vzdálenosti
+const segAt=(x,y)=>null;
+const B=(()=>{const idx=[6,16,26];/* body na smooth křivce */const d=[];const find=(pt)=>{let best=0,bd=1e9;TUBE.pts.forEach((p,i)=>{const q=Math.hypot(p[0]-pt[0],p[1]-pt[1]);if(q<bd){bd=q;best=i}});return TUBE.L[best]};return[0,find([318,180]),find([362,200]),find([486,200]),TUBE.len]})();
+const AFF=mkPath([[0,160],[40,150],[80,118],[104,102]]), EFF=mkPath([[118,80],[150,40],[220,28],[320,30],[420,40],[520,52],[560,60]]);
+const GL={x:112,y:98};
+function capPt(d){const [x,y,a]=at(TUBE,d);const nx=-Math.sin(a),ny=Math.cos(a);return[x+nx*20,y+ny*20]}
+class Sim{constructor(cv,opt){this.cv=cv;this.ctx=cv.getContext("2d");this.o=opt;this.ps=[];this.acc=0;this.tok=3;this.cnt={};this.filt={};this.sel=null;this.reset()}
+ reset(){this.ps=[];this.cnt={};this.filt={};Object.keys(TY).forEach(k=>{this.cnt[k]=0;this.filt[k]=0});this.back=0}
+ spawn(){const o=this.o;const mix=[["W",6],["N",2],["G",o.fa==="gl"?3:1],["A",1],["U",1.3],["P",.7],["R",.7]];const tot=mix.reduce((a,m)=>a+m[1],0);let r=Math.random()*tot,k="W";for(const m of mix){if((r-=m[1])<0){k=m[0];break}}
+   this.ps.push({k,st:"aff",d:0,v:150+Math.random()*60,j:(Math.random()-.5)*6})}
+ fate(p){const o=this.o,m=o.md,fa=o.fa;p.out=null;// kde se vstřebá
+   if(m==="f")return;if(p.k==="U"||p.k==="S"||p.k==="P"||p.k==="R")return;
+   const z=(a,b)=>B[a]+(B[b]-B[a])*(.1+Math.random()*.8);
+   if(p.k==="G"){if(fa==="gl"){if(this.tok>=1){this.tok-=1;p.out=z(0,1)}}else p.out=z(0,1);return}
+   if(p.k==="A"){p.out=z(0,1);return}
+   if(p.k==="W"){const r=Math.random();if(r<.8)p.out=z(0,1);else if(r<.9)p.out=z(1,2);else if(fa!=="wa"&&r<.99)p.out=z(3,4);return}
+   if(p.k==="N"){const r=Math.random();if(r<.7)p.out=z(0,1);else if(r<.88)p.out=z(1,2);else if(r<.97)p.out=z(2,3);return}}
+ step(dt){const o=this.o;this.acc+=dt;this.tok=Math.min(3,this.tok+dt*(o.fa==="gl"?.9:5));
+   while(this.acc>.06){this.acc-=.06;this.spawn()}
+   if(o.md==="frs"&&Math.random()<dt*1.1){const d=B[0]+(B[1]-B[0])*(.2+Math.random()*.6);const c=capPt(d);this.ps.push({k:"S",st:"sec",d,x:c[0],y:c[1],f:0,j:0,v:60})}
+   for(const p of this.ps){
+     if(p.st==="aff"){p.d+=p.v*dt;if(p.d>=AFF.len){p.st="glo";p.f=0}}
+     else if(p.st==="glo"){p.f+=dt*2.2;if(p.f>=1){const big=p.k==="P"||p.k==="R";const pass=!big||(o.fa==="fi"&&Math.random()<.55);
+        if(pass&&p.k!=="S"){p.st="tub";p.d=0;this.filt[p.k]++;this.fate(p);if(p.k==="W")this.wf=(this.wf||0)+1}else{p.st="eff";p.d=0}}}
+     else if(p.st==="tub"){p.d+=p.v*dt*1.5;if(p.out!=null&&p.d>=p.out){p.st="res";p.f=0;const c=capPt(p.d);const q=at(TUBE,p.d);p.x0=q[0];p.y0=q[1];p.x1=c[0];p.y1=c[1]}
+        else if(p.d>=TUBE.len){p.st="dead";this.cnt[p.k]++}}
+     else if(p.st==="res"){p.f+=dt*2.2;if(p.f>=1){p.st="dead";this.back++}}
+     else if(p.st==="sec"){p.f+=dt*1.5;if(p.f>=1){p.st="tub";p.out=null;this.filt.S++}}
+     else if(p.st==="eff"){p.d+=170*dt;if(p.d>=EFF.len)p.st="dead"}}
+   this.ps=this.ps.filter(p=>p.st!=="dead")}
+ pos(p){if(p.st==="aff"){const[x,y]=at(AFF,p.d);return[x,y+p.j]}
+   if(p.st==="glo"){const a=p.f*Math.PI*3+p.j;return[GL.x+Math.cos(a)*16*(1-p.f*.3),GL.y+Math.sin(a)*16*(1-p.f*.3)]}
+   if(p.st==="tub"){const[x,y,a]=at(TUBE,p.d);return[x-Math.sin(a)*p.j*.8,y+Math.cos(a)*p.j*.8]}
+   if(p.st==="res")return[p.x0+(p.x1-p.x0)*p.f,p.y0+(p.y1-p.y0)*p.f];
+   if(p.st==="sec"){const q=at(TUBE,p.d);return[p.x+(q[0]-p.x)*p.f,p.y+(q[1]-p.y)*p.f]}
+   if(p.st==="eff"){const[x,y]=at(EFF,p.d);return[x,y+p.j*.6]}}
+ draw(){const c=this.ctx,cv=this.cv,dpr=window.devicePixelRatio||1,W=560,H=500;
+   if(cv.width!==W*dpr){cv.width=W*dpr;cv.height=H*dpr}c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);
+   c.fillStyle=css("--panel");c.fillRect(0,0,W,H);
+   c.fillStyle=css("--bg");c.fillRect(0,0,W,225);c.fillStyle=css("--muc");c.globalAlpha=.25;c.fillRect(0,225,W,H-225);c.globalAlpha=1;
+   c.font="600 13px "+css("--f-body");c.fillStyle=css("--muted");c.fillText("KŮRA",10,215);c.fillText("DŘEŇ",10,243);
+   c.setLineDash([4,4]);c.strokeStyle=css("--line");c.beginPath();c.moveTo(0,225);c.lineTo(W,225);c.stroke();c.setLineDash([]);
+   const line=(p,w,col)=>{c.beginPath();p.pts.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.lineWidth=w;c.strokeStyle=col;c.lineCap="round";c.lineJoin="round";c.stroke()};
+   // kapiláry kolem kanálku
+   c.beginPath();for(let d=0;d<=TUBE.len;d+=4){const q=capPt(d);d?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1])}
+   const gr=c.createLinearGradient(100,0,500,0);gr.addColorStop(0,css("--art"));gr.addColorStop(1,css("--vein"));c.lineWidth=7;c.strokeStyle=gr;c.globalAlpha=.55;c.stroke();c.globalAlpha=1;
+   line(AFF,14,css("--art"));line(EFF,11,css("--art"));
+   // kanálek
+   const sel=this.sel;const segCol=i=>sel===SEG[i][0]?css("--hi"):css("--line");
+   line(TUBE,20,css("--ink"));line(TUBE,17,css("--panel"));
+   if(sel&&sel!=="gl"){const s=SEG.find(x=>x[0]===sel);c.beginPath();let first=true;for(let d=B[s[2]];d<=B[s[3]];d+=3){const q=at(TUBE,d);first?c.moveTo(q[0],q[1]):c.lineTo(q[0],q[1]);first=false}c.lineWidth=17;c.strokeStyle=css("--hi");c.globalAlpha=.45;c.stroke();c.globalAlpha=1}
+   // Bowmanův váček + glomerulus
+   c.beginPath();c.arc(GL.x,GL.y,34,0,Math.PI*2);c.fillStyle=sel==="gl"?css("--hi"):css("--panel");c.globalAlpha=sel==="gl"?.5:1;c.fill();c.globalAlpha=1;c.lineWidth=3;c.strokeStyle=css("--ink");c.stroke();
+   for(let i=0;i<7;i++){const a=i/7*Math.PI*2+.3;c.beginPath();c.arc(GL.x+Math.cos(a)*9,GL.y+Math.sin(a)*9,9,0,Math.PI*2);c.lineWidth=4;c.strokeStyle=css("--art");c.globalAlpha=.7;c.stroke();c.globalAlpha=1}
+   c.fillStyle=css("--ink");c.font="600 12px "+css("--f-body");
+   [["přívodná tepénka",6,180],["odvodná tepénka",150,22],["Bowmanův váček",70,150],["glomerulus",36,56],["proximální kanálek",190,72],["Henleova klička",232,445],["distální kanálek",392,128],["sběrný",500,300],["kanálek",500,316],["kapiláry",250,388]].forEach(([s,x,y])=>c.fillText(s,x,y));
+   c.fillText("→ kalich",500,492);
+   // částice
+   for(const p of this.ps){const[x,y]=this.pos(p);const t=TY[p.k];c.beginPath();c.arc(x,y,t[2],0,Math.PI*2);c.fillStyle=css(t[1]);c.globalAlpha=p.st==="res"?1-p.f*.6:1;c.fill();c.globalAlpha=1;if(p.k==="P"||p.k==="R"){c.lineWidth=1;c.strokeStyle=css("--ink");c.stroke()}}
+   // kapka moči
+   const tot=Object.values(this.cnt).reduce((a,b)=>a+b,0);c.fillStyle=css("--hi");c.globalAlpha=.25+Math.min(.6,tot/200);c.beginPath();c.ellipse(486,494,16,6,0,0,Math.PI*2);c.fill();c.globalAlpha=1}}
+const neSim=new Sim($("#neCv"),{md:"frs",fa:"ok"}), coSim=new Sim($("#coCv"),{md:"frs",fa:"ok"});
+$("#neLeg").innerHTML=Object.entries(TY).map(([k,t])=>`<span><i style="background:var(${t[1]});border-radius:50%"></i>${t[0]}</span>`).join("");
+$("#neParts").innerHTML=SEG.map(s=>`<button class="btn" data-sg="${s[0]}">${s[1]}</button>`).join("");
+$$("[data-sg]").forEach(b=>b.addEventListener("click",()=>{const on=neSim.sel!==b.dataset.sg;neSim.sel=on?b.dataset.sg:null;$$("[data-sg]").forEach(x=>x.setAttribute("aria-pressed",on&&x===b));neInfo()}));
+$$("[data-md]").forEach(b=>b.addEventListener("click",()=>{press("[data-md]",b);neSim.o.md=b.dataset.md;neSim.reset();neSim.ps=[];neSim.sel=null;$$("[data-sg]").forEach(x=>x.setAttribute("aria-pressed",false));neInfo()}));
+$$("[data-fa]").forEach(b=>b.addEventListener("click",()=>{press("[data-fa]",b);coSim.o.fa=b.dataset.fa;coSim.reset();coSim.ps=[];coInfo()}));
+const MDT={f:["Jen filtrace","Filtrem projde i to, co tělo potřebuje – voda, ionty, glukóza, aminokyseliny. Kdyby nefungovalo nic jiného, vymočili bychom za den 150–200 l a s nimi všechnu glukózu!"],
+ fr:["Filtrace + zpětné vstřebávání","Kanálky vrátí do krve všechnu glukózu a aminokyseliny a přes 99 % vody a iontů. Močovina zůstává. Z 150–200 l primární moči zbude 1,5–2 l definitivní."],
+ frs:["Filtrace + zpětné vstřebávání + sekrece","Proximální kanálek navíc aktivně přidává do moči látky, kterých se tělo chce zbavit (oranžové kuličky z kapilár)."]};
+const VOL={f:"asi 180 l",fr:"asi 1,5–2 l",frs:"asi 1,5–2 l"};
+function urineHTML(sim){const keys=["W","N","G","A","U","S","P","R"];const mx=Math.max(1,...keys.map(k=>sim.cnt[k]));
+  return keys.map(k=>`<div class="meter"><span>${TY[k][0].split(" (")[0]}</span><span class="bar"><i style="width:${sim.cnt[k]/mx*100}%;background:var(${TY[k][1]})"></i></span><b>${sim.cnt[k]}</b></div>`).join("")}
+function neInfo(){const m=neSim.o.md;$("#neBig").textContent="moč za den: "+VOL[m];
+  if(neSim.sel){const s=SEG.find(x=>x[0]===neSim.sel);$("#neText").innerHTML="<b>"+s[1]+":</b> "+s[4]}else $("#neText").innerHTML="<b>"+MDT[m][0]+":</b> "+MDT[m][1]}
+const FA={ok:["Zdravá ledvina","ok","V definitivní moči je voda, ionty, močovina a sekretované látky. Glukóza, aminokyseliny, bílkoviny ani krvinky v ní nejsou.","asi 1,5–2 l"],
+ fi:["Poškozený filtr (např. zánět glomerulů)","bad","Otvory ve stěně glomerulu se zvětšily – do moči pronikají bílkoviny a krvinky. Tělo o ně přichází.","asi 1,5–2 l"],
+ gl:["Moc glukózy v krvi (neléčená cukrovka)","warn","Glukózy přitéká víc, než kanálky stihnou vrátit – zbytek odchází močí. Glukóza v moči je znamení cukrovky.","víc než normálně"],
+ wa:["Kanálky nevracejí vodu","bad","Sběrné kanálky nevstřebají vodu zpět – moči jsou desítky litrů denně a tělo se rychle odvodňuje.","desítky litrů"]};
+function coInfo(){const f=FA[coSim.o.fa];$("#coStatus").className="status "+f[1];$("#coStatus").textContent=f[0];$("#coText").textContent=f[2];$("#coBig").textContent="moč za den: "+f[3]}
+
+/* ===================== 4 ODKUD JE ODPAD ===================== */
+const LANES=[
+ {n:"bílkovina z jídla",col:"--ok",steps:["bílkovina","aminokyseliny","játra","močovina"],tx:["Bílkoviny z potravy se v trávicí soustavě rozštěpí na aminokyseliny.","Aminokyseliny, které tělo nepotřebuje, se odbourávají – zbude z nich dusík.","Játra mění jedovatý amoniak na méně jedovatou močovinu.","Močovina je hlavní dusíkatý odpad – krev ji přinese do ledvin."]},
+ {n:"nukleové kyseliny",col:"--tM",steps:["jádro buňky","DNA, RNA","dusíkaté báze","kyselina močová"],tx:["Buňky těla i potravy obsahují v jádrech nukleové kyseliny.","Při odbourávání se nukleové kyseliny rozkládají.","Z jejich dusíkatých bází vzniká kyselina močová.","Kyselina močová je málo rozpustná – při jejím nadbytku hrozí kameny nebo dna (3. hodina)."]},
+ {n:"stará červená krvinka",col:"--art",steps:["červená krvinka","hem","bilirubin","urobilin"],tx:["Stará červená krvinka zanikne.","Z hemoglobinu se uvolní hem.","Z hemu vzniká žlutý bilirubin – odchází žlučí do střeva.","Střevní bakterie z něj tvoří urobilinogen; vstřebá se do krve a v ledvinách jde do moči jako žlutý urobilin."]}];
+let od=[0,0,0],odRun=[false,false,false];
+$$("[data-od]").forEach(b=>b.addEventListener("click",()=>{const i=+b.dataset.od;od[i]=0;odRun[i]=true;$("#odStatus").className="status";$("#odStatus").textContent=LANES[i].n;$("#odText").textContent=LANES[i].tx[0]}));
+$("#odAll").addEventListener("click",()=>{od=[0,0,0];odRun=[true,true,true];$("#odStatus").className="status";$("#odStatus").textContent="Všechny tři cesty";$("#odText").textContent="Všechny odpadní látky skončí v krvi, ledviny je odfiltrují a odcházejí močí."});
+$("#odRes").addEventListener("click",()=>{od=[0,0,0];odRun=[false,false,false];$("#odStatus").textContent="";$("#odText").textContent="";drawOd()});
+function drawOd(){const s=$("#odSvg");s.innerHTML="";const ink=css("--ink"),mut=css("--muted");
+  const KX=480,KY=250;
+  LANES.forEach((L,i)=>{const y=80+i*130;txt(s,14,y-36,L.n,{"font-size":14,"font-weight":700,fill:css(L.col)});
+    L.steps.forEach((st,j)=>{const x=60+j*102;const on=(odRun[i]||od[i]>0)&&od[i]>=j;
+      if(j<3)el("path",{d:`M${x+48} ${y} L${x+54} ${y}`,stroke:mut,"stroke-width":2},s);
+      el("rect",{x:x-48,y:y-22,width:96,height:44,rx:10,fill:on?css(L.col):css("--bg"),stroke:css(L.col),"stroke-width":2},s);
+      const w=st.split(" ");if(w.length>1&&st.length>11){txt(s,x,y-2,w[0],{"text-anchor":"middle","font-size":12,"font-weight":600,fill:on?"#fff":ink});txt(s,x,y+13,w.slice(1).join(" "),{"text-anchor":"middle","font-size":12,"font-weight":600,fill:on?"#fff":ink})}
+      else txt(s,x,y+5,st,{"text-anchor":"middle","font-size":12,"font-weight":600,fill:on?"#fff":ink})});
+    const fin=od[i]>=3.99;el("path",{d:`M${366+8} ${y} C${420} ${y} ${420} ${KY} ${KX-28} ${KY}`,stroke:css(L.col),"stroke-width":2.5,fill:"none",opacity:fin?1:.25},s);
+    if(odRun[i]){const j=Math.min(3,od[i]);const x=60+j*102;el("circle",{cx:x,cy:y-30,r:7,fill:css(L.col),stroke:ink},s)}});
+  el("path",{d:`M${KX-20} ${KY-55} C${KX+30} ${KY-70} ${KX+60} ${KY-20} ${KX+55} ${KY+15} C${KX+50} ${KY+60} ${KX+10} ${KY+75} ${KX-15} ${KY+50} C${KX-30} ${KY+35} ${KX-20} ${KY+20} ${KX-25} ${KY} C${KX-30} ${KY-20} ${KX-40} ${KY-45} ${KX-20} ${KY-55}Z`,fill:"#c9575a",stroke:ink,"stroke-width":2},s);
+  txt(s,KX+15,KY-70,"ledviny",{"text-anchor":"middle","font-size":13,"font-weight":700});
+  const done=od.filter(v=>v>=3.99).length, yel=od[2]>=3.99;
+  el("path",{d:`M${KX-25} ${KY+50} C${KX-30} ${KY+90} ${KX} ${KY+110} ${KX} ${KY+130}`,stroke:css("--hi"),"stroke-width":4,fill:"none","stroke-dasharray":"6 4"},s);
+  el("path",{d:`M${KX-25} 385 L${KX+25} 385 L${KX+20} 470 L${KX-20} 470Z`,fill:"none",stroke:ink,"stroke-width":2},s);
+  const lvl=done/3;el("path",{d:`M${KX-23} ${470-80*lvl} L${KX+23} ${470-80*lvl} L${KX+20} 470 L${KX-20} 470Z`,fill:yel?"#f2cf3a":"#f6efc8"},s);
+  txt(s,KX,494,"moč",{"text-anchor":"middle","font-size":13,"font-weight":700});
+  if(yel)txt(s,KX-34,440,"žlutá = urobilin",{"text-anchor":"end","font-size":12,fill:mut})}
+
+/* ===================== SMYČKA ===================== */
+let last=0;
+function draw(){if(tab==="p-ev")drawEv();if(tab==="p-ne"){neSim.draw();$("#neUrine").innerHTML=urineHTML(neSim)}if(tab==="p-co"){coSim.draw();$("#coUrine").innerHTML=urineHTML(coSim)}if(tab==="p-od")drawOd()}
+let uiAcc=0;
+function loop(now){now=now??performance.now();const dt=Math.min(.05,(now-(last||now))/1000);last=now;T+=dt;
+  if(tab==="p-ev"&&(ev==="a"||(ev==="b"&&ou)))drawEv();
+  if(tab==="p-ne"){neSim.step(dt);neSim.draw();uiAcc+=dt;if(uiAcc>.25){uiAcc=0;$("#neUrine").innerHTML=urineHTML(neSim)}}
+  if(tab==="p-co"){coSim.step(dt);coSim.draw();uiAcc+=dt;if(uiAcc>.25){uiAcc=0;$("#coUrine").innerHTML=urineHTML(coSim)}}
+  if(tab==="p-od"){let ch=false;for(let i=0;i<3;i++)if(odRun[i]){const prev=Math.floor(od[i]);od[i]=Math.min(3.99,od[i]+dt*.55);const now2=Math.floor(od[i]);if(now2!==prev){$("#odStatus").textContent=LANES[i].n;$("#odText").textContent=LANES[i].tx[now2]}if(od[i]>=3.99)odRun[i]=false;ch=true}if(ch)drawOd()}
+  requestAnimationFrame(loop)}
+evInfo();neInfo();coInfo();draw();requestAnimationFrame(loop);
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",draw);
+</script>
+</body>
+</html>
